@@ -1,6 +1,9 @@
 /**
  * Envio automático da prospecção de agências, direto do Gmail.
  *
+ * Antes de tudo: o endereço da SlowX precisa estar configurado como remetente no Gmail
+ * (Configurações > Contas > Enviar e-mail como). Veja o passo a passo no fim deste arquivo.
+ *
  * Como instalar (uma vez só):
  *   1. Na planilha "Prospecção de agências", abra Extensões > Apps Script.
  *   2. Apague o que estiver lá, cole este arquivo inteiro e salve (Ctrl+S).
@@ -21,7 +24,11 @@
 
 const CONFIG = {
   ABA: 'Agências',
-  NOVOS_POR_DIA: 20,
+  // Endereço que aparece como remetente (precisa estar em Gmail > Configurações > Contas > Enviar e-mail como)
+  REMETENTE: 'eduardo.araujo@slowx.com',
+  ESTUDIO: 'SlowX',
+  // Comece com 10 na primeira semana (aquecimento do domínio) e depois suba para 20
+  NOVOS_POR_DIA: 10,
   HORA_INICIO: 9,
   HORA_FIM: 17,
   DIAS_FOLLOWUP_1: 5,
@@ -40,7 +47,7 @@ const PROVEDORES = /@(gmail|hotmail|outlook|yahoo|live|icloud|uol|bol|terra)\./i
 // ---------- Textos ----------
 
 function assinatura() {
-  return `Abraço,\n${CONFIG.NOME}\nPortfólio: ${CONFIG.PORTFOLIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
+  return `Abraço,\n${CONFIG.NOME}\nDesigner sênior · ${CONFIG.ESTUDIO}\nPortfólio: ${CONFIG.PORTFOLIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
     'Se não fizer sentido para vocês, é só responder "não" que eu não envio mais nada.';
 }
 
@@ -49,7 +56,7 @@ function saudacao(a) {
 }
 
 function assunto(a) {
-  return `${a.nome}: reforço de design sênior quando o time apertar`;
+  return `${a.nome}: parceiro de design para quando o time apertar`;
 }
 
 function emailInicial(a) {
@@ -58,10 +65,11 @@ function emailInicial(a) {
     assunto: assunto(a),
     corpo:
       `${saudacao(a)}\n\n${gancho}` +
-      'Sou o Eduardo, designer sênior em Curitiba, com mais de 10 anos em branding, digital e motion. ' +
-      'Trabalho como reforço para agências e estúdios: entro no projeto, entrego no padrão da casa e sem precisar de muita mão.\n\n' +
-      'Se em algum momento faltar braço em identidade visual, campanha, interface ou animação, me chama. ' +
-      'Posso começar com um job pequeno para vocês testarem.\n\n' +
+      `Sou o Eduardo Araújo, designer sênior em Curitiba. Toco a ${CONFIG.ESTUDIO}, um estúdio de design e tecnologia, ` +
+      'e trabalho como parceiro de produção para agências: identidade visual, campanha, interface e motion, em modelo white label. ' +
+      'O cliente é de vocês: eu entro no projeto, sigo o padrão da casa e entrego.\n\n' +
+      'Uma amostra do que faço está no portfólio, no projeto da Riverside: marca, sistema visual e animação.\n\n' +
+      'Se em algum momento o time apertar, me chama. Posso começar com um job pequeno para vocês testarem.\n\n' +
       assinatura(),
   };
 }
@@ -72,7 +80,7 @@ function followup1(a) {
     corpo:
       `${saudacao(a)}\n\n` +
       'Passando só para trazer minha mensagem de volta para o topo da caixa de entrada. ' +
-      'Se tiver algum projeto rodando em que um designer sênior extra ajudaria, consigo entrar rápido e no ritmo de vocês.\n\n' +
+      'Se tiver algum projeto rodando em que um designer sênior a mais ajudaria, consigo entrar rápido, no ritmo de vocês e sem aparecer para o cliente.\n\n' +
       assinatura(),
   };
 }
@@ -82,8 +90,8 @@ function followup2(a) {
     assunto: 'Re: ' + assunto(a),
     corpo:
       `${saudacao(a)}\n\n` +
-      'Última mensagem, prometo. Se agora não for o momento, sem problema: deixo meu contato aqui para quando a demanda apertar. ' +
-      'Freela de última hora, pico de campanha, alguém de férias: é para isso que eu sirvo.\n\n' +
+      'Última mensagem, prometo. Se agora não for o momento, sem problema: fica meu contato para quando a demanda apertar. ' +
+      'Pico de campanha, prazo curto, alguém de férias: é exatamente aí que eu entro.\n\n' +
       assinatura(),
   };
 }
@@ -101,17 +109,29 @@ function onOpen() {
     .addToUi();
 }
 
+// Confere se o endereço da SlowX já está liberado como remetente no Gmail
+function conferirRemetente() {
+  if (GmailApp.getAliases().indexOf(CONFIG.REMETENTE) === -1) {
+    throw new Error(
+      `O Gmail ainda não pode enviar como ${CONFIG.REMETENTE}. Configure em Gmail > Configurações > ` +
+        'Contas e importação > Enviar e-mail como (passo a passo no fim do script) e tente de novo.'
+    );
+  }
+}
+
 function testar() {
+  conferirRemetente();
   const { linhas } = lerPlanilha();
   const a = linhas.find((l) => l.status === 'A enviar') || linhas[0];
   const eu = Session.getActiveUser().getEmail();
   [emailInicial(a), followup1(a), followup2(a)].forEach((m, i) => {
-    GmailApp.sendEmail(eu, `[TESTE ${i + 1}/3] ${m.assunto}`, m.corpo, { name: CONFIG.NOME });
+    GmailApp.sendEmail(eu, `[TESTE ${i + 1}/3] ${m.assunto}`, m.corpo, { name: CONFIG.NOME, from: CONFIG.REMETENTE });
   });
   SpreadsheetApp.getUi().alert(`Mandei 3 e-mails de teste para ${eu}, usando a linha de ${a.nome}. Nada foi enviado para agências.`);
 }
 
 function ligar() {
+  conferirRemetente();
   desligar(true);
   ScriptApp.newTrigger('rodada').timeBased().everyHours(1).create();
   // Inclui o status "E-mail voltou" no menu da coluna Status
@@ -143,6 +163,7 @@ function rodada(e) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return 0;
   try {
+    conferirRemetente();
     const { sh, col, linhas, tz } = lerPlanilha();
     const agora = new Date();
     const diaSemana = Number(Utilities.formatDate(agora, tz, 'u')); // 1 = segunda, 7 = domingo
@@ -212,7 +233,7 @@ function rodada(e) {
 }
 
 function enviar(l, m) {
-  GmailApp.sendEmail(l.email, m.assunto, m.corpo, { name: CONFIG.NOME });
+  GmailApp.sendEmail(l.email, m.assunto, m.corpo, { name: CONFIG.NOME, from: CONFIG.REMETENTE });
 }
 
 // ---------- Planilha ----------
@@ -259,3 +280,29 @@ function diasUteis(de, ate) {
   }
   return n;
 }
+
+/*
+ * Passo a passo: enviar pelo Gmail com o endereço da SlowX (Hostinger)
+ *
+ * A. Mandar as respostas para o Gmail (para o script saber quem respondeu)
+ *    hPanel da Hostinger > E-mails > slowx.com > Encaminhamentos (Forwarders) >
+ *    encaminhar eduardo.araujo@slowx.com para o seu Gmail, mantendo uma cópia na caixa da Hostinger.
+ *
+ * B. Liberar o endereço da SlowX como remetente no Gmail
+ *    Gmail > engrenagem > Ver todas as configurações > Contas e importação > Enviar e-mail como >
+ *    Adicionar outro endereço de e-mail:
+ *      Nome: Eduardo Araújo
+ *      E-mail: eduardo.araujo@slowx.com
+ *      Desmarque "Tratar como alias"
+ *    Próxima etapa:
+ *      Servidor SMTP: smtp.hostinger.com   Porta: 465
+ *      Usuário: eduardo.araujo@slowx.com (o endereço completo)
+ *      Senha: a senha dessa caixa de e-mail na Hostinger
+ *      Conexão segura usando SSL
+ *    O Gmail manda um código de confirmação para a caixa da SlowX (chega pelo encaminhamento do passo A
+ *    ou no webmail da Hostinger). Cole o código e pronto.
+ *
+ * C. Conferir se o domínio está autenticado (evita cair no spam)
+ *    hPanel > E-mails > slowx.com: a Hostinger mostra se SPF, DKIM e DMARC estão ok.
+ *    Se algum estiver pendente, use o botão de configurar automaticamente que aparece ali.
+ */
