@@ -42,6 +42,11 @@ const CONFIG = {
   NOME: 'Eduardo Araújo',
   PORTFOLIO: 'https://eduaraujogh.github.io/portfolioedu/portfolio/',
   WHATSAPP: '(41) 98871-4749',
+  LINKEDIN: 'https://www.linkedin.com/in/eduardo-ara%C3%BAjo-95a349165/',
+  // GIF com capas animadas do portfólio, mostrado no primeiro e-mail (vazio para não usar)
+  GIF: 'https://eduaraujogh.github.io/portfolioedu/email/capas.gif',
+  // Foto da assinatura (vazio para assinatura sem foto)
+  FOTO: 'https://eduaraujogh.github.io/portfolioedu/email/eduardo.jpg',
 };
 
 const STATUS = ['A enviar', 'Enviado', 'Follow-up 1', 'Follow-up 2', 'Retomada', 'Respondeu', 'Reunião', 'Cliente', 'Sem interesse', 'E-mail voltou'];
@@ -50,9 +55,36 @@ const PROVEDORES = /@(gmail|hotmail|outlook|yahoo|live|icloud|uol|bol|terra)\./i
 
 // ---------- Textos ----------
 
+// Marcador trocado pela assinatura em texto puro ou em HTML (com foto) na hora do envio
 function assinatura() {
-  return `Abraço,\n${CONFIG.NOME}\nDesigner sênior · ${CONFIG.ESTUDIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
+  return '[[ASSINATURA]]';
+}
+
+function assinaturaTexto() {
+  return `Abraço,\n${CONFIG.NOME}\nDesigner sênior · ${CONFIG.ESTUDIO}\n${CONFIG.PORTFOLIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
     'Se não fizer sentido para vocês, é só responder "não" que eu não envio mais nada.';
+}
+
+function assinaturaHtml(temFoto) {
+  const link = 'color:#121211;font-weight:bold;text-decoration:none';
+  const foto = temFoto
+    ? '<td style="padding:0 14px 0 0;vertical-align:middle"><img src="cid:foto" width="64" height="64" alt="" ' +
+      'style="display:block;width:64px;height:64px;border-radius:50%;border:0"></td>'
+    : '';
+  return (
+    'Abraço,<br><br>' +
+    '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#121211">' +
+    `<tr>${foto}<td style="padding:2px 0 2px 14px;border-left:2px solid #121211;vertical-align:middle">` +
+    `<div style="font-size:15px;line-height:20px;font-weight:bold">${CONFIG.NOME}</div>` +
+    `<div style="font-size:13px;line-height:18px;color:#6b6a66">Designer sênior · ${CONFIG.ESTUDIO}</div>` +
+    '<div style="font-size:13px;line-height:18px;padding-top:6px">' +
+    `<a href="${CONFIG.PORTFOLIO}" style="${link}">Portfólio</a>&nbsp;&nbsp;·&nbsp;&nbsp;` +
+    `<a href="${CONFIG.LINKEDIN}" style="${link}">LinkedIn</a>&nbsp;&nbsp;·&nbsp;&nbsp;` +
+    `<a href="https://wa.me/${CONFIG.WHATSAPP.replace(/\D/g, '').replace(/^/, '55')}" style="${link}">WhatsApp ${CONFIG.WHATSAPP}</a>` +
+    '</div><div style="font-size:12px;line-height:18px;color:#8a8984">Curitiba, PR</div>' +
+    '</td></tr></table><br>' +
+    '<div style="font-size:11px;line-height:16px;color:#8a8984">Se não fizer sentido para vocês, é só responder "não" que eu não envio mais nada.</div>'
+  );
 }
 
 function saudacao(a) {
@@ -82,7 +114,7 @@ function emailInicial(a) {
       `Sou o Eduardo Araújo, designer sênior em Curitiba. Toco a ${CONFIG.ESTUDIO}, um estúdio de design e tecnologia, ` +
       'e trabalho como parceiro de produção para agências: identidade visual, campanha, interface e motion, em white label. ' +
       'O cliente é de vocês: eu entro no projeto, sigo o padrão da casa e entrego.\n\n' +
-      `Meu portfólio, com marca, campanha, interface e motion:\n${CONFIG.PORTFOLIO}\n\n` +
+      `Meu portfólio, com marca, campanha, interface e motion:\n${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
       'Se fizer sentido, separo os trabalhos mais próximos do que vocês fazem. Posso mandar?\n\n' +
       assinatura(),
   };
@@ -133,6 +165,7 @@ function retomada(a) {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Prospecção')
+    .addItem('0. Aplicar pesquisa nos sites', 'aplicarPesquisa')
     .addItem('1. Enviar teste para mim', 'testar')
     .addItem('2. Ligar envio automático', 'ligar')
     .addSeparator()
@@ -158,7 +191,7 @@ function testar() {
   const a = linhas.find((l) => l.status === 'A enviar') || linhas[0];
   const eu = Session.getActiveUser().getEmail();
   [emailInicial(a), followup1(a), followup2(a), retomada(a)].forEach((m, i) => {
-    GmailApp.sendEmail(eu, `[TESTE ${i + 1}/4] ${m.assunto}`, m.corpo, opcoesEnvio());
+    enviarPara(eu, `[TESTE ${i + 1}/4] ${m.assunto}`, m.corpo);
   });
   SpreadsheetApp.getUi().alert(`Mandei 4 e-mails de teste para ${eu}, usando a linha de ${a.nome}. Nada foi enviado para agências.`);
 }
@@ -270,11 +303,137 @@ function rodada(e) {
 }
 
 function enviar(l, m) {
-  GmailApp.sendEmail(l.email, m.assunto, m.corpo, opcoesEnvio());
+  enviarPara(l.email, m.assunto, m.corpo);
 }
 
-function opcoesEnvio() {
-  return CONFIG.REMETENTE ? { name: CONFIG.NOME, from: CONFIG.REMETENTE } : { name: CONFIG.NOME };
+// Vai sempre em duas versões: texto puro e HTML (assinatura com foto e, no primeiro e-mail, o GIF das capas)
+function enviarPara(para, assuntoEmail, corpo) {
+  const opcoes = CONFIG.REMETENTE ? { name: CONFIG.NOME, from: CONFIG.REMETENTE } : { name: CONFIG.NOME };
+  const texto = corpo.replace('[[GIF]]', '').replace('[[ASSINATURA]]', assinaturaTexto());
+  const imagens = {};
+  const foto = imagem('foto', CONFIG.FOTO);
+  if (foto) imagens.foto = foto;
+  let html = paraHtml(corpo).replace('[[ASSINATURA]]', assinaturaHtml(!!foto));
+  const gif = corpo.indexOf('[[GIF]]') !== -1 ? imagem('capas', CONFIG.GIF) : null;
+  html = html.replace(
+    '[[GIF]]',
+    gif
+      ? `<a href="${CONFIG.PORTFOLIO}"><img src="cid:capas" width="440" ` +
+          'alt="Trabalhos recentes: Riverside, Sabores de Curitiba, Fense, Thalles, Duo Garage e SBA" ' +
+          'style="display:block;width:440px;max-width:100%;height:auto;border:0;border-radius:6px"></a><br>'
+      : ''
+  );
+  opcoes.htmlBody = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#222">${html}</div>`;
+  if (gif) imagens.capas = gif;
+  if (Object.keys(imagens).length) opcoes.inlineImages = imagens;
+  GmailApp.sendEmail(para, assuntoEmail, texto, opcoes);
+}
+
+function paraHtml(t) {
+  return t
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#121211">$1</a>')
+    .replace(/\n/g, '<br>');
+}
+
+// Baixa as imagens do site uma vez por execução; se o site estiver fora, o e-mail sai sem elas
+const cacheImagens = {};
+function imagem(nome, url) {
+  if (!url) return null;
+  if (!(nome in cacheImagens)) {
+    try {
+      cacheImagens[nome] = UrlFetchApp.fetch(url).getBlob().setName(url.split('/').pop());
+    } catch (err) {
+      cacheImagens[nome] = null;
+    }
+  }
+  return cacheImagens[nome];
+}
+
+// ---------- Pesquisa nos sites das agências (dezembro de 2026) ----------
+// Projetos vistos nos sites de cada agência, para a frase "Vi o ___ de vocês", e empresas que entraram
+// na lista por engano (o site não é de agência). Prospecção > Aplicar pesquisa nos sites preenche a planilha:
+// só escreve em "Projeto deles" vazio e só tira da fila quem ainda está "A enviar".
+const PESQUISA = {
+  'falecom@agenciarhema.com.br': { projeto: "projeto do Café do Couto" }, // Agência Rhema
+  'talk@matilha.digital': { projeto: "site da Beauty Color" }, // Matilha Estúdio de Design
+  'falecom@straubdesign.com.br': { projeto: "rebranding do Lapinha SPA" }, // Straub Design
+  'contato@garoa.digital': { projeto: "case da Rota do Whisky" }, // Agência Garoa
+  'contato@agenciahamo.com': { projeto: "projeto de identidade visual para a marca de moda streetwear" }, // Agência Hamo
+  'atendimento@agencianoz.com': { projeto: "case da Unicred" }, // Agência NOZ
+  'contato@allq.com.br': { projeto: "case da CRP Computadores" }, // AllQ Agência de Marketing Digital
+  'contato@amzstudio.com.br': { projeto: "rebranding da Leiteria 639" }, // AMZ Design Studio
+  'contato@baloodesign.com.br': { projeto: "projeto de embalagem e lançamento da MixCream" }, // Baloodesign
+  'contato@casarex.com': { projeto: "projeto da Vogue Brasil 50 anos" }, // Casa Rex
+  'comercial@castelbras.com.br': { projeto: "projeto da Genius Canning" }, // Castelbras
+  'falecom@coletivomombak.com.br': { projeto: "projeto Artesanía Warao" }, // Coletivo MOMBAK
+  'contato@di20.com.br': { projeto: "projeto de identidade visual da Hauseful" }, // Di20 Design
+  'diversa@diversa.com.br': { projeto: "projeto do Arlequim Café e Gastronomia" }, // Diversa Studio
+  'ola@estudioroxo.com.br': { projeto: "branding da Raízes Vivas" }, // Estúdio Roxo
+  'contato@gruporec.com.br': { projeto: "projeto dos 190 anos da Assembleia Legislativa do RS" }, // Grupo REC
+  'jal@jaldesign.com.br': { projeto: "projeto editorial do livro Família Gelbaum" }, // JAL Design
+  'comercial@kukula.com.br': { projeto: "case da Bottan" }, // Kukula
+  'ateliemiarte@gmail.com': { projeto: "projeto do Hannover Day Spa" }, // Miarte
+  'contato@ordostudio.com.br': { projeto: "rebranding da Nero Farofa" }, // Ordo Studio
+  'paulo@paulotannus.com': { projeto: "trabalho para a Mercury Marine" }, // Paulo Tannus - Comunicação
+  'appio@spraydesign.com.br': { projeto: "reposicionamento da Móveis Carraro" }, // Spray Design e Comunicação
+  'alexcarvalho@triunit.com.br': { projeto: "site da Arena Fonte Nova" }, // Triunit Agência Digital
+  'newbiz@tatil.com.br': { projeto: "rebranding do Vanto Group" }, // Tátil Design
+  'contato@forteapache.com.br': { projeto: "rebranding da Tucanos" }, // Forte Apache
+  'contato@mercadobinario.com.br': { projeto: "case da Panelinha Fit" }, // Mercado Binário
+  'relacionamento@opusmultipla.com.br': { projeto: "projeto Fogo & Sabor, da Frimesa" }, // OpusMúltipla
+  'hello@arctouch.com': { projeto: "trabalho para a SKIMS" }, // ArcTouch
+  'marketing@atomsix.com.br': { projeto: "projeto para a IKEA" }, // Atomsix Studio
+  'agencia@bedez.com.br': { projeto: "projeto do Leilão Guarita Origens" }, // Bedez Comunicação
+  'contato@edm2.com.br': { projeto: "case da Caixaplast" }, // Edm2 Marketing
+  'comercial@grupolibertempo.com.br': { projeto: "lançamento das cervejas de inverno da Mr. Tugas" }, // Grupo Libertempo
+  'anna.azevedo@guerrilhafilmes.com.br': { projeto: "trabalho para a Unimed" }, // Guerrilha Filmes
+  'contact@koifactory.com': { projeto: "projeto O Hexa é Nosso" }, // Koi Factory
+  'contato@noblinddz.com.br': { projeto: "case do Instituto Suassuna" }, // Noblinddz
+  'contato@trape360.com.br': { projeto: "case da Candice" }, // trape360 Comunicação
+  'comercial@wama.digital': { projeto: "site da Camila Farani" }, // Wama
+  'contato@labgrowth.com.br': { projeto: "case da Climasul" }, // Lab Growth
+  'claudenir@agenciajungle.com.br': { projeto: "projeto de marca da BirdStyle" }, // Agência Digital Jungle
+  'contato@e-deas.com.br': { projeto: "projeto do Jambú Café" }, // Edeas Marketing
+  'beto@taket.com.br': { projeto: "branding da Proper Marine" }, // Taket Marketing
+  'assessoria.aproa@gmail.com': { remover: "site de licitações, não é agência" }, // aproa design
+  'contato@ucreative.com.br': { remover: "mídia em painéis de LED, não é agência" }, // uCreative
+  'contato@uzer.com.br': { remover: "controle de acesso, não é agência" }, // agencia uzer
+  'comercial@comunix.com.br': { remover: "benefícios de RH, não é agência" }, // Comunix Publicidade
+  'eloar@eloar.com.br': { remover: "ar-condicionado, não é agência" }, // Eloar Comunicação
+  'contato@horteladesign.com.br': { remover: "software ERP, não é agência" }, // Hortelã Design
+  'contato@vazlen.com': { remover: "registro de marcas no INPI, não é agência" }, // Vazlen
+  'carlo@oneagencia.com.br': { remover: "eventos e cliente oculto, fora do perfil" }, // ONE Agência
+  'contato@avangard.com.br': { remover: "TI e vigilância, não é agência" }, // Avangard Digital
+  'comercial@breeze.com.br': { remover: "energia solar, não é agência" }, // Breeze Marketing Digital
+  'contato@dyggital.com.br': { remover: "software em inglês, não é agência" }, // Dyggital Marketing
+  'contato@heravisual.com.br': { remover: "decoração de eventos, não é agência" }, // Hera Visual Comunicação e Publicidade
+  'contato@saggezza.com.br': { remover: "fluidos para usinagem, não é agência" }, // Saggezza Comunicação
+  'estudiocreativelive@gmail.com': { remover: "produtora de transmissão ao vivo, fora do perfil" }, // Creative Live Marketing
+  'hello@webby.design': { remover: "empresa do Reino Unido" }, // Webby Digital
+  'snelson@smarketingstudio.com': { remover: "empresa estrangeira" }, // Agencia Smarketing
+  'adm@galaxxia.com.br': { remover: "consultoria empresarial, não é agência" }, // Galaxxia
+  'hello@orbis.agency': { remover: "agência do México" }, // Orbis
+};
+
+function aplicarPesquisa() {
+  const { sh, col, linhas } = lerPlanilha();
+  let projetos = 0;
+  let removidas = 0;
+  linhas.forEach((l) => {
+    const p = PESQUISA[l.email.toLowerCase()];
+    if (!p) return;
+    if (p.projeto && !l.projeto) {
+      sh.getRange(l.linha, col['Projeto deles'] + 1).setValue(p.projeto);
+      projetos++;
+    }
+    if (p.remover && l.status === 'A enviar') {
+      sh.getRange(l.linha, col['Status'] + 1).setValue('Sem interesse');
+      if ('Observações' in col) sh.getRange(l.linha, col['Observações'] + 1).setValue(('Fora da lista: ' + p.remover + '. ' + l.obs).trim());
+      removidas++;
+    }
+  });
+  SpreadsheetApp.getUi().alert(`Pronto: ${projetos} projetos preenchidos e ${removidas} empresas tiradas da fila (Status "Sem interesse").`);
 }
 
 // ---------- Planilha ----------
