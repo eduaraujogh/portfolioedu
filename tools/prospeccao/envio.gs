@@ -1,7 +1,7 @@
 /**
  * Envio automático da prospecção de agências, direto do Gmail.
  *
- * Envia pela própria conta do Gmail em que o script está instalado. Para mandar com o endereço da SlowX,
+ * Envia pela própria conta do Gmail em que o script está instalado. Para mandar com o endereço da Slowexe,
  * preencha REMETENTE abaixo e siga o passo a passo no fim deste arquivo.
  *
  * Como instalar (uma vez só):
@@ -24,10 +24,10 @@
 
 const CONFIG = {
   ABA: 'Agências',
-  // Vazio: envia pelo próprio Gmail. Para usar a SlowX: 'eduardo.araujo@slowx.com' (veja o fim do arquivo)
+  // Vazio: envia pelo próprio Gmail. Para usar a Slowexe: 'eduardo.araujo@slowx.com' (veja o fim do arquivo)
   REMETENTE: '',
-  ESTUDIO: 'SlowX',
-  // Se trocar para o endereço da SlowX, comece com 10 por dia na primeira semana
+  ESTUDIO: 'Slowexe',
+  // Se trocar para o endereço da Slowexe, comece com 10 por dia na primeira semana
   NOVOS_POR_DIA: 20,
   HORA_INICIO: 9,
   HORA_FIM: 17,
@@ -109,7 +109,7 @@ function onOpen() {
     .addToUi();
 }
 
-// Confere se o endereço da SlowX já está liberado como remetente no Gmail
+// Confere se o endereço da Slowexe já está liberado como remetente no Gmail
 function conferirRemetente() {
   if (!CONFIG.REMETENTE) return;
   if (GmailApp.getAliases().indexOf(CONFIG.REMETENTE) === -1) {
@@ -287,14 +287,14 @@ function diasUteis(de, ate) {
 }
 
 /*
- * Opcional. Passo a passo para enviar com o endereço da SlowX (Hostinger)
+ * Opcional. Passo a passo para enviar com o endereço da Slowexe (Hostinger)
  * Depois de configurar, preencha REMETENTE no topo do arquivo.
  *
  * A. Mandar as respostas para o Gmail (para o script saber quem respondeu)
  *    hPanel da Hostinger > E-mails > slowx.com > Encaminhamentos (Forwarders) >
  *    encaminhar eduardo.araujo@slowx.com para o seu Gmail, mantendo uma cópia na caixa da Hostinger.
  *
- * B. Liberar o endereço da SlowX como remetente no Gmail
+ * B. Liberar o endereço da Slowexe como remetente no Gmail
  *    Gmail > engrenagem > Ver todas as configurações > Contas e importação > Enviar e-mail como >
  *    Adicionar outro endereço de e-mail:
  *      Nome: Eduardo Araújo
@@ -305,7 +305,7 @@ function diasUteis(de, ate) {
  *      Usuário: eduardo.araujo@slowx.com (o endereço completo)
  *      Senha: a senha dessa caixa de e-mail na Hostinger
  *      Conexão segura usando SSL
- *    O Gmail manda um código de confirmação para a caixa da SlowX (chega pelo encaminhamento do passo A
+ *    O Gmail manda um código de confirmação para a caixa da Slowexe (chega pelo encaminhamento do passo A
  *    ou no webmail da Hostinger). Cole o código e pronto.
  *
  * C. Conferir se o domínio está autenticado (evita cair no spam)
