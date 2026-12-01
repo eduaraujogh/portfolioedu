@@ -16,7 +16,9 @@
  *   - Confere se alguém respondeu (Status vira "Respondeu") ou se o e-mail voltou ("E-mail voltou").
  *   - Manda os e-mails novos das linhas com Status "A enviar", de cima para baixo, até NOVOS_POR_DIA por dia,
  *     espalhados ao longo do dia.
- *   - Manda o follow-up 1 depois de 5 dias úteis sem resposta e o follow-up 2 depois de 10. Depois disso, para.
+ *   - Manda o follow-up 1 depois de 5 dias úteis sem resposta e o follow-up 2 depois de 10.
+ *   - A partir de DATA_RETOMADA (fim de janeiro), manda um último e-mail, em fio novo, para quem não respondeu.
+ *   - Teste A/B: metade recebe o assunto A, metade o C. A versão fica anotada em Observações.
  *
  * Para tirar uma agência da fila, mude o Status dela para qualquer coisa diferente de "A enviar".
  * Para parar tudo: Prospecção > Desligar envio automático.
@@ -33,21 +35,23 @@ const CONFIG = {
   HORA_FIM: 17,
   DIAS_FOLLOWUP_1: 5,
   DIAS_FOLLOWUP_2: 10,
+  // Quem não respondeu aos 3 primeiros recebe o e-mail de retomada a partir desta data (ano-mês-dia)
+  DATA_RETOMADA: '2027-01-26',
   // true: só manda para quem tem "Projeto deles" preenchido (e-mail mais pessoal, resposta melhor)
   SO_COM_PROJETO: false,
   NOME: 'Eduardo Araújo',
-  PORTFOLIO: 'https://eduaraujogh.github.io/portfolioedu/',
+  PORTFOLIO: 'https://eduaraujogh.github.io/portfolioedu/portfolio/',
   WHATSAPP: '(41) 98871-4749',
 };
 
-const STATUS = ['A enviar', 'Enviado', 'Follow-up 1', 'Follow-up 2', 'Respondeu', 'Reunião', 'Cliente', 'Sem interesse', 'E-mail voltou'];
-const AGUARDANDO = ['Enviado', 'Follow-up 1', 'Follow-up 2'];
+const STATUS = ['A enviar', 'Enviado', 'Follow-up 1', 'Follow-up 2', 'Retomada', 'Respondeu', 'Reunião', 'Cliente', 'Sem interesse', 'E-mail voltou'];
+const AGUARDANDO = ['Enviado', 'Follow-up 1', 'Follow-up 2', 'Retomada'];
 const PROVEDORES = /@(gmail|hotmail|outlook|yahoo|live|icloud|uol|bol|terra)\./i;
 
 // ---------- Textos ----------
 
 function assinatura() {
-  return `Abraço,\n${CONFIG.NOME}\nDesigner sênior · ${CONFIG.ESTUDIO}\nPortfólio: ${CONFIG.PORTFOLIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
+  return `Abraço,\n${CONFIG.NOME}\nDesigner sênior · ${CONFIG.ESTUDIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
     'Se não fizer sentido para vocês, é só responder "não" que eu não envio mais nada.';
 }
 
@@ -55,8 +59,18 @@ function saudacao(a) {
   return a.contato ? `Oi, ${a.contato}, tudo bem?` : 'Oi, pessoal, tudo bem?';
 }
 
+// Teste A/B de assunto: metade das agências recebe cada versão. Vai pelo e-mail (e não pela linha)
+// para continuar igual mesmo se a planilha for reordenada; os follow-ups repetem o mesmo assunto.
+function variante(a) {
+  let n = 0;
+  for (const c of a.email.toLowerCase()) n += c.charCodeAt(0);
+  return n % 2 === 0 ? 'A' : 'C';
+}
+
 function assunto(a) {
-  return `${a.nome}: parceiro de design para quando o time apertar`;
+  return variante(a) === 'A'
+    ? `${a.nome} + um designer sênior white label`
+    : 'Parceiro de design para quando o time apertar';
 }
 
 function emailInicial(a) {
@@ -66,10 +80,10 @@ function emailInicial(a) {
     corpo:
       `${saudacao(a)}\n\n${gancho}` +
       `Sou o Eduardo Araújo, designer sênior em Curitiba. Toco a ${CONFIG.ESTUDIO}, um estúdio de design e tecnologia, ` +
-      'e trabalho como parceiro de produção para agências: identidade visual, campanha, interface e motion, em modelo white label. ' +
+      'e trabalho como parceiro de produção para agências: identidade visual, campanha, interface e motion, em white label. ' +
       'O cliente é de vocês: eu entro no projeto, sigo o padrão da casa e entrego.\n\n' +
-      'Uma amostra do que faço está no portfólio, no projeto da Riverside: marca, sistema visual e animação.\n\n' +
-      'Se em algum momento o time apertar, me chama. Posso começar com um job pequeno para vocês testarem.\n\n' +
+      `Meu portfólio, com marca, campanha, interface e motion:\n${CONFIG.PORTFOLIO}\n\n` +
+      'Se fizer sentido, separo os trabalhos mais próximos do que vocês fazem. Posso mandar?\n\n' +
       assinatura(),
   };
 }
@@ -79,8 +93,11 @@ function followup1(a) {
     assunto: 'Re: ' + assunto(a),
     corpo:
       `${saudacao(a)}\n\n` +
-      'Passando só para trazer minha mensagem de volta para o topo da caixa de entrada. ' +
-      'Se tiver algum projeto rodando em que um designer sênior a mais ajudaria, consigo entrar rápido, no ritmo de vocês e sem aparecer para o cliente.\n\n' +
+      'Complementando a mensagem de cima: além de marca, também faço interface e produto digital. ' +
+      'Num projeto recente, redesenhei com o time de produto um cadastro de parceiros que levava até 7 dias ' +
+      'e passou a levar cerca de 2 minutos.\n\n' +
+      'Quando um job de vocês tiver essa parte digital e o time estiver cheio, posso assumir essa entrega inteira, sem aparecer para o cliente.\n\n' +
+      'Vale uma conversa rápida de 15 minutos, sem compromisso?\n\n' +
       assinatura(),
   };
 }
@@ -89,9 +106,24 @@ function followup2(a) {
   return {
     assunto: 'Re: ' + assunto(a),
     corpo:
-      `${saudacao(a)}\n\n` +
+      `${a.contato ? `Oi, ${a.contato},` : 'Oi, pessoal,'}\n\n` +
       'Última mensagem, prometo. Se agora não for o momento, sem problema: fica meu contato para quando a demanda apertar. ' +
       'Pico de campanha, prazo curto, alguém de férias: é exatamente aí que eu entro.\n\n' +
+      'E se fizer mais sentido falar com outra pessoa daí, você me indica quem?\n\n' +
+      assinatura(),
+  };
+}
+
+// Novo fio, só para quem não respondeu aos 3 primeiros
+function retomada(a) {
+  return {
+    assunto: `Começo de ano na ${a.nome}`,
+    corpo:
+      `${saudacao(a)}\n\n` +
+      'Voltando depois das festas: começo de ano costuma encher de rebranding e planejamento de campanha. ' +
+      'Se vocês forem precisar de reforço em marca, interface ou motion, minha agenda de fevereiro ainda está aberta.\n\n' +
+      `Portfólio: ${CONFIG.PORTFOLIO}\n\n` +
+      'Posso mandar alguns trabalhos para vocês terem como referência?\n\n' +
       assinatura(),
   };
 }
@@ -125,10 +157,10 @@ function testar() {
   const { linhas } = lerPlanilha();
   const a = linhas.find((l) => l.status === 'A enviar') || linhas[0];
   const eu = Session.getActiveUser().getEmail();
-  [emailInicial(a), followup1(a), followup2(a)].forEach((m, i) => {
-    GmailApp.sendEmail(eu, `[TESTE ${i + 1}/3] ${m.assunto}`, m.corpo, opcoesEnvio());
+  [emailInicial(a), followup1(a), followup2(a), retomada(a)].forEach((m, i) => {
+    GmailApp.sendEmail(eu, `[TESTE ${i + 1}/4] ${m.assunto}`, m.corpo, opcoesEnvio());
   });
-  SpreadsheetApp.getUi().alert(`Mandei 3 e-mails de teste para ${eu}, usando a linha de ${a.nome}. Nada foi enviado para agências.`);
+  SpreadsheetApp.getUi().alert(`Mandei 4 e-mails de teste para ${eu}, usando a linha de ${a.nome}. Nada foi enviado para agências.`);
 }
 
 function ligar() {
@@ -202,6 +234,9 @@ function rodada(e) {
       } else if (l.status === 'Follow-up 1' && dias >= CONFIG.DIAS_FOLLOWUP_2) {
         msg = followup2(l);
         novo = 'Follow-up 2';
+      } else if (l.status === 'Follow-up 2' && hoje >= CONFIG.DATA_RETOMADA) {
+        msg = retomada(l);
+        novo = 'Retomada';
       }
       if (!msg) return;
       enviar(l, msg);
@@ -223,6 +258,7 @@ function rodada(e) {
       enviar(l, emailInicial(l));
       marcar(l, 'Status', 'Enviado');
       marcar(l, 'Enviado em', agora);
+      if ('Observações' in col) marcar(l, 'Observações', ('Assunto ' + variante(l) + ' ' + l.obs).trim());
       cota--;
       enviados++;
       Utilities.sleep(3000 + Math.random() * 7000);
@@ -260,6 +296,7 @@ function lerPlanilha() {
     projeto: String(r[col['Projeto deles']]).trim(),
     status: String(r[col['Status']]).trim(),
     enviadoEm: r[col['Enviado em']] instanceof Date ? r[col['Enviado em']] : null,
+    obs: 'Observações' in col ? String(r[col['Observações']]).trim() : '',
   }));
   return { sh, col, linhas, total: linhas.length, tz: ss.getSpreadsheetTimeZone() };
 }
