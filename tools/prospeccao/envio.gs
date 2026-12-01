@@ -1,8 +1,8 @@
 /**
  * Envio automático da prospecção de agências, direto do Gmail.
  *
- * Antes de tudo: o endereço da SlowX precisa estar configurado como remetente no Gmail
- * (Configurações > Contas > Enviar e-mail como). Veja o passo a passo no fim deste arquivo.
+ * Envia pela própria conta do Gmail em que o script está instalado. Para mandar com o endereço da SlowX,
+ * preencha REMETENTE abaixo e siga o passo a passo no fim deste arquivo.
  *
  * Como instalar (uma vez só):
  *   1. Na planilha "Prospecção de agências", abra Extensões > Apps Script.
@@ -24,11 +24,11 @@
 
 const CONFIG = {
   ABA: 'Agências',
-  // Endereço que aparece como remetente (precisa estar em Gmail > Configurações > Contas > Enviar e-mail como)
-  REMETENTE: 'eduardo.araujo@slowx.com',
+  // Vazio: envia pelo próprio Gmail. Para usar a SlowX: 'eduardo.araujo@slowx.com' (veja o fim do arquivo)
+  REMETENTE: '',
   ESTUDIO: 'SlowX',
-  // Comece com 10 na primeira semana (aquecimento do domínio) e depois suba para 20
-  NOVOS_POR_DIA: 10,
+  // Se trocar para o endereço da SlowX, comece com 10 por dia na primeira semana
+  NOVOS_POR_DIA: 20,
   HORA_INICIO: 9,
   HORA_FIM: 17,
   DIAS_FOLLOWUP_1: 5,
@@ -111,6 +111,7 @@ function onOpen() {
 
 // Confere se o endereço da SlowX já está liberado como remetente no Gmail
 function conferirRemetente() {
+  if (!CONFIG.REMETENTE) return;
   if (GmailApp.getAliases().indexOf(CONFIG.REMETENTE) === -1) {
     throw new Error(
       `O Gmail ainda não pode enviar como ${CONFIG.REMETENTE}. Configure em Gmail > Configurações > ` +
@@ -125,7 +126,7 @@ function testar() {
   const a = linhas.find((l) => l.status === 'A enviar') || linhas[0];
   const eu = Session.getActiveUser().getEmail();
   [emailInicial(a), followup1(a), followup2(a)].forEach((m, i) => {
-    GmailApp.sendEmail(eu, `[TESTE ${i + 1}/3] ${m.assunto}`, m.corpo, { name: CONFIG.NOME, from: CONFIG.REMETENTE });
+    GmailApp.sendEmail(eu, `[TESTE ${i + 1}/3] ${m.assunto}`, m.corpo, opcoesEnvio());
   });
   SpreadsheetApp.getUi().alert(`Mandei 3 e-mails de teste para ${eu}, usando a linha de ${a.nome}. Nada foi enviado para agências.`);
 }
@@ -233,7 +234,11 @@ function rodada(e) {
 }
 
 function enviar(l, m) {
-  GmailApp.sendEmail(l.email, m.assunto, m.corpo, { name: CONFIG.NOME, from: CONFIG.REMETENTE });
+  GmailApp.sendEmail(l.email, m.assunto, m.corpo, opcoesEnvio());
+}
+
+function opcoesEnvio() {
+  return CONFIG.REMETENTE ? { name: CONFIG.NOME, from: CONFIG.REMETENTE } : { name: CONFIG.NOME };
 }
 
 // ---------- Planilha ----------
@@ -282,7 +287,8 @@ function diasUteis(de, ate) {
 }
 
 /*
- * Passo a passo: enviar pelo Gmail com o endereço da SlowX (Hostinger)
+ * Opcional. Passo a passo para enviar com o endereço da SlowX (Hostinger)
+ * Depois de configurar, preencha REMETENTE no topo do arquivo.
  *
  * A. Mandar as respostas para o Gmail (para o script saber quem respondeu)
  *    hPanel da Hostinger > E-mails > slowx.com > Encaminhamentos (Forwarders) >
