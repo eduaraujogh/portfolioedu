@@ -1,8 +1,7 @@
 /**
  * Envio automático da prospecção de agências, direto do Gmail.
  *
- * Envia pela própria conta do Gmail em que o script está instalado. Para mandar com o endereço da Slowexe,
- * preencha REMETENTE abaixo e siga o passo a passo no fim deste arquivo.
+ * Envia pela própria conta do Gmail em que o script está instalado.
  *
  * Como instalar (uma vez só):
  *   1. Na planilha "Prospecção de agências", abra Extensões > Apps Script.
@@ -10,7 +9,7 @@
  *   3. Volte para a planilha e recarregue a página. Aparece o menu "Prospecção".
  *   4. Prospecção > 1. Enviar teste para mim. O Google pede autorização: Avançado > Acessar (não seguro).
  *      É seguro: o script é seu e só roda na sua conta.
- *   5. Leia os 3 e-mails de teste na sua caixa. Se estiver tudo certo: Prospecção > 2. Ligar envio automático.
+ *   5. Leia os 4 e-mails de teste na sua caixa. Se estiver tudo certo: Prospecção > 2. Ligar envio automático.
  *
  * O que ele faz, de hora em hora, em dias úteis entre 9h e 17h:
  *   - Confere se alguém respondeu (Status vira "Respondeu") ou se o e-mail voltou ("E-mail voltou").
@@ -26,10 +25,6 @@
 
 const CONFIG = {
   ABA: 'Agências',
-  // Vazio: envia pelo próprio Gmail. Para usar a Slowexe: 'eduardo.araujo@slowx.com' (veja o fim do arquivo)
-  REMETENTE: '',
-  ESTUDIO: 'Slowexe',
-  // Se trocar para o endereço da Slowexe, comece com 10 por dia na primeira semana
   NOVOS_POR_DIA: 20,
   HORA_INICIO: 9,
   HORA_FIM: 17,
@@ -37,8 +32,6 @@ const CONFIG = {
   DIAS_FOLLOWUP_2: 10,
   // Quem não respondeu aos 3 primeiros recebe o e-mail de retomada a partir desta data (ano-mês-dia)
   DATA_RETOMADA: '2027-01-26',
-  // true: só manda para quem tem "Projeto deles" preenchido (e-mail mais pessoal, resposta melhor)
-  SO_COM_PROJETO: false,
   NOME: 'Eduardo Araújo',
   PORTFOLIO: 'https://eduaraujogh.github.io/portfolioedu/portfolio/',
   WHATSAPP: '(41) 98871-4749',
@@ -61,7 +54,7 @@ function assinatura() {
 }
 
 function assinaturaTexto() {
-  return `Abraço,\n${CONFIG.NOME}\nDesigner sênior · ${CONFIG.ESTUDIO}\n${CONFIG.PORTFOLIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
+  return `Abraço,\n${CONFIG.NOME}\nDesigner sênior\n${CONFIG.PORTFOLIO}\nWhatsApp: ${CONFIG.WHATSAPP}\n\n` +
     'Se não fizer sentido para vocês, é só responder "não" que eu não envio mais nada.';
 }
 
@@ -76,7 +69,7 @@ function assinaturaHtml(temFoto) {
     '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#121211">' +
     `<tr>${foto}<td style="padding:2px 0 2px 14px;border-left:2px solid #121211;vertical-align:middle">` +
     `<div style="font-size:15px;line-height:20px;font-weight:bold">${CONFIG.NOME}</div>` +
-    `<div style="font-size:13px;line-height:18px;color:#6b6a66">Designer sênior · ${CONFIG.ESTUDIO}</div>` +
+    `<div style="font-size:13px;line-height:18px;color:#6b6a66">Designer sênior</div>` +
     '<div style="font-size:13px;line-height:18px;padding-top:6px">' +
     `<a href="${CONFIG.PORTFOLIO}" style="${link}">Portfólio</a>&nbsp;&nbsp;·&nbsp;&nbsp;` +
     `<a href="${CONFIG.LINKEDIN}" style="${link}">LinkedIn</a>&nbsp;&nbsp;·&nbsp;&nbsp;` +
@@ -101,8 +94,8 @@ function variante(a) {
 
 function assunto(a) {
   return variante(a) === 'A'
-    ? `${a.nome} + um designer sênior white label`
-    : 'Parceiro de design para quando o time apertar';
+    ? `${a.nome} + Eduardo, designer freelancer`
+    : 'Designer sênior disponível para novos projetos';
 }
 
 function emailInicial(a) {
@@ -110,11 +103,12 @@ function emailInicial(a) {
     assunto: assunto(a),
     corpo:
       `${saudacao(a)}\n\n` +
-      `Sou o Eduardo Araújo, designer sênior em Curitiba. Toco a ${CONFIG.ESTUDIO}, um estúdio de design e tecnologia, ` +
-      'e trabalho como parceiro de produção para agências: identidade visual, campanha, interface e motion, em white label. ' +
-      'O cliente é de vocês: eu entro no projeto, sigo o padrão da casa e entrego.\n\n' +
-      `Meu portfólio, com marca, campanha, interface e motion:\n${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
-      'Se fizer sentido, separo os trabalhos mais próximos do que vocês fazem. Posso mandar?\n\n' +
+      'Me chamo Eduardo Araújo, sou designer sênior em Curitiba e trabalho como freelancer. ' +
+      'Faço identidade visual, campanha, interface e motion.\n\n' +
+      'Estou com a agenda aberta para novos projetos e quis me apresentar: se em algum momento vocês precisarem ' +
+      'de reforço no time, ou quiserem tocar alguma ideia junto, vou gostar de conversar.\n\n' +
+      `Dá uma olhada no que eu tenho feito:\n${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
+      'Topam uma call rápida para a gente se conhecer?\n\n' +
       assinatura(),
   };
 }
@@ -124,11 +118,11 @@ function followup1(a) {
     assunto: 'Re: ' + assunto(a),
     corpo:
       `${saudacao(a)}\n\n` +
-      'Complementando a mensagem de cima: além de marca, também faço interface e produto digital. ' +
+      'Voltando aqui rapidinho. Além de marca e campanha, também faço interface e produto digital. ' +
       'Num projeto recente, redesenhei com o time de produto um cadastro de parceiros que levava até 7 dias ' +
       'e passou a levar cerca de 2 minutos.\n\n' +
-      'Quando um job de vocês tiver essa parte digital e o time estiver cheio, posso assumir essa entrega inteira, sem aparecer para o cliente.\n\n' +
-      'Vale uma conversa rápida de 15 minutos, sem compromisso?\n\n' +
+      'Se pintar um job com uma parte digital e o time de vocês estiver cheio, me chama.\n\n' +
+      'Topam uma conversa de 15 minutos?\n\n' +
       assinatura(),
   };
 }
@@ -138,9 +132,9 @@ function followup2(a) {
     assunto: 'Re: ' + assunto(a),
     corpo:
       `${a.contato ? `Oi, ${a.contato},` : 'Oi, pessoal,'}\n\n` +
-      'Última mensagem, prometo. Se agora não for o momento, sem problema: fica meu contato para quando a demanda apertar. ' +
-      'Pico de campanha, prazo curto, alguém de férias: é exatamente aí que eu entro.\n\n' +
-      'E se fizer mais sentido falar com outra pessoa daí, você me indica quem?\n\n' +
+      'Última mensagem, prometo. Se agora não for o momento, tranquilo: fica meu contato para quando ' +
+      'aparecer um pico de demanda, um prazo apertado ou alguém de férias.\n\n' +
+      'E se fizer mais sentido falar com outra pessoa daí, me indica quem?\n\n' +
       assinatura(),
   };
 }
@@ -148,13 +142,13 @@ function followup2(a) {
 // Novo fio, só para quem não respondeu aos 3 primeiros
 function retomada(a) {
   return {
-    assunto: `Começo de ano na ${a.nome}`,
+    assunto: 'Agenda aberta em fevereiro',
     corpo:
       `${saudacao(a)}\n\n` +
-      'Voltando depois das festas: começo de ano costuma encher de rebranding e planejamento de campanha. ' +
-      'Se vocês forem precisar de reforço em marca, interface ou motion, minha agenda de fevereiro ainda está aberta.\n\n' +
-      `Portfólio: ${CONFIG.PORTFOLIO}\n\n` +
-      'Posso mandar alguns trabalhos para vocês terem como referência?\n\n' +
+      'Ano novo, agenda nova. Começo de ano costuma ter bastante rebranding e planejamento de campanha, ' +
+      'e eu estou com espaço em fevereiro para novos projetos.\n\n' +
+      `Meu portfólio: ${CONFIG.PORTFOLIO}\n\n` +
+      'Se quiserem conversar sobre alguma parceria, é só responder aqui.\n\n' +
       assinatura(),
   };
 }
@@ -173,19 +167,7 @@ function onOpen() {
     .addToUi();
 }
 
-// Confere se o endereço da Slowexe já está liberado como remetente no Gmail
-function conferirRemetente() {
-  if (!CONFIG.REMETENTE) return;
-  if (GmailApp.getAliases().indexOf(CONFIG.REMETENTE) === -1) {
-    throw new Error(
-      `O Gmail ainda não pode enviar como ${CONFIG.REMETENTE}. Configure em Gmail > Configurações > ` +
-        'Contas e importação > Enviar e-mail como (passo a passo no fim do script) e tente de novo.'
-    );
-  }
-}
-
 function testar() {
-  conferirRemetente();
   const { linhas } = lerPlanilha();
   const a = linhas.find((l) => l.status === 'A enviar') || linhas[0];
   const eu = Session.getActiveUser().getEmail();
@@ -196,7 +178,6 @@ function testar() {
 }
 
 function ligar() {
-  conferirRemetente();
   desligar(true);
   ScriptApp.newTrigger('rodada').timeBased().everyHours(1).create();
   // Inclui o status "E-mail voltou" no menu da coluna Status
@@ -228,8 +209,7 @@ function rodada(e) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return 0;
   try {
-    conferirRemetente();
-    const { sh, col, linhas, tz } = lerPlanilha();
+      const { sh, col, linhas, tz } = lerPlanilha();
     const agora = new Date();
     const diaSemana = Number(Utilities.formatDate(agora, tz, 'u')); // 1 = segunda, 7 = domingo
     const hora = Number(Utilities.formatDate(agora, tz, 'H'));
@@ -286,7 +266,6 @@ function rodada(e) {
     for (const l of linhas) {
       if (cota <= 0) break;
       if (l.status !== 'A enviar' || !l.email) continue;
-      if (CONFIG.SO_COM_PROJETO && !l.projeto) continue;
       enviar(l, emailInicial(l));
       marcar(l, 'Status', 'Enviado');
       marcar(l, 'Enviado em', agora);
@@ -307,7 +286,7 @@ function enviar(l, m) {
 
 // Vai sempre em duas versões: texto puro e HTML (assinatura com foto e, no primeiro e-mail, o GIF das capas)
 function enviarPara(para, assuntoEmail, corpo) {
-  const opcoes = CONFIG.REMETENTE ? { name: CONFIG.NOME, from: CONFIG.REMETENTE } : { name: CONFIG.NOME };
+  const opcoes = { name: CONFIG.NOME };
   const texto = corpo.replace('[[GIF]]', '').replace('[[ASSINATURA]]', assinaturaTexto());
   const imagens = {};
   const foto = imagem('foto', CONFIG.FOTO);
@@ -480,30 +459,3 @@ function diasUteis(de, ate) {
   }
   return n;
 }
-
-/*
- * Opcional. Passo a passo para enviar com o endereço da Slowexe (Hostinger)
- * Depois de configurar, preencha REMETENTE no topo do arquivo.
- *
- * A. Mandar as respostas para o Gmail (para o script saber quem respondeu)
- *    hPanel da Hostinger > E-mails > slowx.com > Encaminhamentos (Forwarders) >
- *    encaminhar eduardo.araujo@slowx.com para o seu Gmail, mantendo uma cópia na caixa da Hostinger.
- *
- * B. Liberar o endereço da Slowexe como remetente no Gmail
- *    Gmail > engrenagem > Ver todas as configurações > Contas e importação > Enviar e-mail como >
- *    Adicionar outro endereço de e-mail:
- *      Nome: Eduardo Araújo
- *      E-mail: eduardo.araujo@slowx.com
- *      Desmarque "Tratar como alias"
- *    Próxima etapa:
- *      Servidor SMTP: smtp.hostinger.com   Porta: 465
- *      Usuário: eduardo.araujo@slowx.com (o endereço completo)
- *      Senha: a senha dessa caixa de e-mail na Hostinger
- *      Conexão segura usando SSL
- *    O Gmail manda um código de confirmação para a caixa da Slowexe (chega pelo encaminhamento do passo A
- *    ou no webmail da Hostinger). Cole o código e pronto.
- *
- * C. Conferir se o domínio está autenticado (evita cair no spam)
- *    hPanel > E-mails > slowx.com: a Hostinger mostra se SPF, DKIM e DMARC estão ok.
- *    Se algum estiver pendente, use o botão de configurar automaticamente que aparece ali.
- */
