@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showreel — Eduardo Araújo</title>
+<meta name="description" content="Showreel de Eduardo Araújo, designer sênior em Curitiba: marca, campanha, interface e motion.">
+<meta property="og:title" content="Showreel — Eduardo Araújo">
+<meta property="og:description" content="Marca, campanha, interface e motion em 30 segundos.">
+<meta property="og:image" content="https://eduaraujogh.github.io/portfolioedu/showreel/og.jpg">
+<meta property="og:type" content="video.other">
+<style>
+  :root { --bg: #070707; --fg: #f1f0ec; --mute: #8c8b85; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: var(--bg); color: var(--fg); }
+  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: 24px; padding: 24px 16px; }
+  header, footer { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; letter-spacing: 0.02em; text-transform: uppercase; }
+  header b { font-weight: 700; text-transform: none; font-size: 18px; letter-spacing: -0.04em; }
+  .m { color: var(--mute); }
+  main { display: grid; place-items: center; }
+  video { width: 100%; max-width: 1280px; max-height: calc(100svh - 230px); aspect-ratio: 16 / 9; background: #000; border-radius: 10px; display: block; margin: 0 auto; }
+  a { color: var(--fg); }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 20px; }
+  .cta a { padding: 10px 18px; border: 1px solid #3a3a37; border-radius: 999px; text-decoration: none; font-size: 14px; }
+  .cta a:hover { background: var(--fg); color: var(--bg); }
+  @media (min-width: 768px) { body { padding: 32px 40px; } }
+</style>
+</head>
+<body>
+  <header><b>eduardo araújo</b><span class="m">Showreel 2026</span></header>
+  <main>
+    <div style="width:100%;max-width:1280px">
+      <video src="showreel-eduardo-araujo.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video>
+      <div class="cta">
+        <a href="../portfolio/">Ver o portfólio</a>
+        <a href="https://wa.me/5541988714749">WhatsApp (41) 98871-4749</a>
+        <a href="https://www.linkedin.com/in/eduardo-ara%C3%BAjo-95a349165/">LinkedIn</a>
+      </div>
+    </div>
+  </main>
+  <footer><span>Designer sênior<br><span class="m">Curitiba, BR</span></span><span style="text-align:right">Marca, campanha,<br><span class="m">interface e motion</span></span></footer>
+</body>
+</html>
