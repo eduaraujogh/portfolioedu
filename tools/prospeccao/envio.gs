@@ -103,12 +103,11 @@ function emailInicial(a) {
     assunto: assunto(a),
     corpo:
       `${saudacao(a)}\n\n` +
-      'Me chamo Eduardo Araújo, sou designer sênior em Curitiba e trabalho como freelancer. ' +
-      'Faço identidade visual, campanha, interface e motion.\n\n' +
-      'Estou com a agenda aberta para novos projetos e quis me apresentar: se em algum momento vocês precisarem ' +
-      'de reforço no time, ou quiserem tocar alguma ideia junto, vou gostar de conversar.\n\n' +
-      `Dá uma olhada no que eu tenho feito:\n${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
-      'Topam uma call rápida para a gente se conhecer?\n\n' +
+      'Sou o Eduardo Araújo, designer sênior em Curitiba. Trabalho com identidade visual, campanhas, sites, interfaces e motion.\n\n' +
+      'Estou buscando novas parcerias com agências e queria apresentar meu trabalho. Posso apoiar demandas pontuais, ' +
+      'conduzir projetos completos ou entrar como parceiro de produção no modelo white label.\n\n' +
+      `Meu portfólio: ${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
+      'Faz sentido a gente conversar por 15 minutos nesta ou na próxima semana?\n\n' +
       assinatura(),
   };
 }
