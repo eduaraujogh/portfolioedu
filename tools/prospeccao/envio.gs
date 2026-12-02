@@ -106,11 +106,10 @@ function assunto(a) {
 }
 
 function emailInicial(a) {
-  const gancho = a.projeto ? `Vi o ${a.projeto} de vocês e curti muito o resultado.\n\n` : '';
   return {
     assunto: assunto(a),
     corpo:
-      `${saudacao(a)}\n\n${gancho}` +
+      `${saudacao(a)}\n\n` +
       `Sou o Eduardo Araújo, designer sênior em Curitiba. Toco a ${CONFIG.ESTUDIO}, um estúdio de design e tecnologia, ` +
       'e trabalho como parceiro de produção para agências: identidade visual, campanha, interface e motion, em white label. ' +
       'O cliente é de vocês: eu entro no projeto, sigo o padrão da casa e entrego.\n\n' +
@@ -351,7 +350,7 @@ function imagem(nome, url) {
 }
 
 // ---------- Pesquisa nos sites das agências (dezembro de 2026) ----------
-// Projetos vistos nos sites de cada agência, para a frase "Vi o ___ de vocês", e empresas que entraram
+// Projetos encontrados nos sites de cada agência (só referência na planilha, não entram no texto), e empresas que entraram
 // na lista por engano (o site não é de agência). Prospecção > Aplicar pesquisa nos sites preenche a planilha:
 // só escreve em "Projeto deles" vazio e só tira da fila quem ainda está "A enviar".
 const PESQUISA = {
