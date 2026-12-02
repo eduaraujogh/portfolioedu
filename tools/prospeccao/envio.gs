@@ -109,11 +109,11 @@ function followup1(a) {
     assunto: 'Re: ' + assunto(a),
     corpo:
       `${saudacao(a)}\n\n` +
-      'Voltando aqui rapidinho. Além de marca e campanha, também faço interface e produto digital. ' +
-      'Num projeto recente, redesenhei com o time de produto um cadastro de parceiros que levava até 7 dias ' +
+      'Retomando minha mensagem anterior. Além de marca e campanhas, também atuo em interface e produto digital. ' +
+      'Em um projeto recente, redesenhei com o time de produto um cadastro de parceiros que levava até 7 dias ' +
       'e passou a levar cerca de 2 minutos.\n\n' +
-      'Se pintar um job com uma parte digital e o time de vocês estiver cheio, me chama.\n\n' +
-      'Topam uma conversa de 15 minutos?\n\n' +
+      'Se surgir uma demanda com essa frente digital e o time de vocês estiver com a agenda cheia, posso apoiar.\n\n' +
+      'Faz sentido a gente conversar por 15 minutos?\n\n' +
       assinatura(),
   };
 }
@@ -122,10 +122,10 @@ function followup2(a) {
   return {
     assunto: 'Re: ' + assunto(a),
     corpo:
-      `${a.contato ? `Oi, ${a.contato},` : 'Oi, pessoal,'}\n\n` +
-      'Última mensagem, prometo. Se agora não for o momento, tranquilo: fica meu contato para quando ' +
-      'aparecer um pico de demanda, um prazo apertado ou alguém de férias.\n\n' +
-      'E se fizer mais sentido falar com outra pessoa daí, me indica quem?\n\n' +
+      `${saudacao(a)}\n\n` +
+      'Esta é minha última mensagem por aqui. Se agora não for o momento, sem problema: fica meu contato para quando ' +
+      'surgir um pico de demanda, um prazo apertado ou alguém do time de férias.\n\n' +
+      'E, se fizer mais sentido falar com outra pessoa da agência, vocês poderiam me indicar quem?\n\n' +
       assinatura(),
   };
 }
@@ -133,13 +133,13 @@ function followup2(a) {
 // Novo fio, só para quem não respondeu aos 3 primeiros
 function retomada(a) {
   return {
-    assunto: 'Agenda aberta em fevereiro',
+    assunto: 'Agenda de fevereiro | parceria em design',
     corpo:
       `${saudacao(a)}\n\n` +
-      'Ano novo, agenda nova. Começo de ano costuma ter bastante rebranding e planejamento de campanha, ' +
-      'e eu estou com espaço em fevereiro para novos projetos.\n\n' +
-      `Meu portfólio: ${CONFIG.PORTFOLIO}\n\n` +
-      'Se quiserem conversar sobre alguma parceria, é só responder aqui.\n\n' +
+      'Escrevi para vocês no fim do ano sobre parcerias em design. O começo do ano costuma trazer rebrandings ' +
+      'e planejamento de campanhas, e estou com agenda disponível em fevereiro para apoiar novos projetos.\n\n' +
+      '[[PORTFOLIO]]\n\n' +
+      'Faz sentido a gente conversar por 15 minutos nas próximas semanas?\n\n' +
       assinatura(),
   };
 }
