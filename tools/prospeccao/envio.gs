@@ -43,9 +43,7 @@ const CONFIG = {
   PORTFOLIO: 'https://eduaraujogh.github.io/portfolioedu/portfolio/',
   WHATSAPP: '(41) 98871-4749',
   LINKEDIN: 'https://www.linkedin.com/in/eduardo-ara%C3%BAjo-95a349165/',
-  // Página do showreel (vídeo de 30s); o GIF do primeiro e-mail é um trecho dele e leva para lá
-  SHOWREEL: 'https://eduaraujogh.github.io/portfolioedu/showreel/',
-  // GIF com trechos do showreel, mostrado no primeiro e-mail (vazio para não usar)
+  // GIF decorativo (trechos do showreel) no primeiro e-mail, abaixo do link do portfólio (vazio para não usar)
   GIF: 'https://eduaraujogh.github.io/portfolioedu/email/capas.gif',
   // Foto da assinatura (vazio para assinatura sem foto)
   FOTO: 'https://eduaraujogh.github.io/portfolioedu/email/eduardo.jpg',
@@ -116,8 +114,7 @@ function emailInicial(a) {
       `Sou o Eduardo Araújo, designer sênior em Curitiba. Toco a ${CONFIG.ESTUDIO}, um estúdio de design e tecnologia, ` +
       'e trabalho como parceiro de produção para agências: identidade visual, campanha, interface e motion, em white label. ' +
       'O cliente é de vocês: eu entro no projeto, sigo o padrão da casa e entrego.\n\n' +
-      `Montei um showreel de meio minuto com marca, campanha, interface e motion:\n${CONFIG.SHOWREEL}\n\n[[GIF]]` +
-      `Portfólio completo: ${CONFIG.PORTFOLIO}\n\n` +
+      `Meu portfólio, com marca, campanha, interface e motion:\n${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
       'Se fizer sentido, separo os trabalhos mais próximos do que vocês fazem. Posso mandar?\n\n' +
       assinatura(),
   };
@@ -157,7 +154,7 @@ function retomada(a) {
       `${saudacao(a)}\n\n` +
       'Voltando depois das festas: começo de ano costuma encher de rebranding e planejamento de campanha. ' +
       'Se vocês forem precisar de reforço em marca, interface ou motion, minha agenda de fevereiro ainda está aberta.\n\n' +
-      `Showreel: ${CONFIG.SHOWREEL}\nPortfólio: ${CONFIG.PORTFOLIO}\n\n` +
+      `Portfólio: ${CONFIG.PORTFOLIO}\n\n` +
       'Posso mandar alguns trabalhos para vocês terem como referência?\n\n' +
       assinatura(),
   };
@@ -321,8 +318,8 @@ function enviarPara(para, assuntoEmail, corpo) {
   html = html.replace(
     '[[GIF]]',
     gif
-      ? `<a href="${CONFIG.SHOWREEL || CONFIG.PORTFOLIO}"><img src="cid:capas" width="440" ` +
-          'alt="Trechos do showreel: Riverside, Sabores de Curitiba, Fense, Thalles e outros projetos" ' +
+      ? `<a href="${CONFIG.PORTFOLIO}"><img src="cid:capas" width="440" ` +
+          'alt="Trabalhos recentes: Riverside, Sabores de Curitiba, Fense, Thalles e outros projetos" ' +
           'style="display:block;width:440px;max-width:100%;height:auto;border:0;border-radius:6px"></a><br>'
       : ''
   );
