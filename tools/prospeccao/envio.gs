@@ -17,7 +17,6 @@
  *     espalhados ao longo do dia.
  *   - Manda o follow-up 1 depois de 5 dias úteis sem resposta e o follow-up 2 depois de 10.
  *   - A partir de DATA_RETOMADA (fim de janeiro), manda um último e-mail, em fio novo, para quem não respondeu.
- *   - Teste A/B: metade recebe o assunto A, metade o C. A versão fica anotada em Observações.
  *
  * Para tirar uma agência da fila, mude o Status dela para qualquer coisa diferente de "A enviar".
  * Para parar tudo: Prospecção > Desligar envio automático.
@@ -84,18 +83,9 @@ function saudacao(a) {
   return a.contato ? `Oi, ${a.contato}, tudo bem?` : 'Oi, pessoal, tudo bem?';
 }
 
-// Teste A/B de assunto: metade das agências recebe cada versão. Vai pelo e-mail (e não pela linha)
-// para continuar igual mesmo se a planilha for reordenada; os follow-ups repetem o mesmo assunto.
-function variante(a) {
-  let n = 0;
-  for (const c of a.email.toLowerCase()) n += c.charCodeAt(0);
-  return n % 2 === 0 ? 'A' : 'C';
-}
-
+// Os follow-ups repetem o mesmo assunto, com "Re:", no mesmo fio
 function assunto(a) {
-  return variante(a) === 'A'
-    ? `${a.nome} + Eduardo, designer freelancer`
-    : 'Designer sênior disponível para novos projetos';
+  return 'Apresentação | parceria em design';
 }
 
 function emailInicial(a) {
@@ -104,7 +94,7 @@ function emailInicial(a) {
     corpo:
       `${saudacao(a)}\n\n` +
       'Sou o Eduardo Araújo, designer sênior em Curitiba. Trabalho com identidade visual, campanhas, sites, interfaces e motion.\n\n' +
-      'Estou buscando novas parcerias com agências e queria apresentar meu trabalho. Posso apoiar demandas pontuais, ' +
+      'Estou ampliando minha rede de parcerias com agências e queria apresentar meu trabalho. Posso apoiar demandas pontuais, ' +
       'conduzir projetos completos ou entrar como parceiro de produção no modelo white label.\n\n' +
       `Meu portfólio: ${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
       'Faz sentido a gente conversar por 15 minutos nesta ou na próxima semana?\n\n' +
@@ -268,7 +258,6 @@ function rodada(e) {
       enviar(l, emailInicial(l));
       marcar(l, 'Status', 'Enviado');
       marcar(l, 'Enviado em', agora);
-      if ('Observações' in col) marcar(l, 'Observações', ('Assunto ' + variante(l) + ' ' + l.obs).trim());
       cota--;
       enviados++;
       Utilities.sleep(3000 + Math.random() * 7000);
