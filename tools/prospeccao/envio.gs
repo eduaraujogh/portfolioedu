@@ -34,7 +34,7 @@ const CONFIG = {
   NOME: 'Eduardo Araújo',
   PORTFOLIO: 'https://eduaraujogh.github.io/portfolioedu/portfolio/',
   // true: link do portfólio como botão escuro; false: link com o texto "Ver meu portfólio →"
-  BOTAO: true,
+  BOTAO: false,
   WHATSAPP: '(41) 98871-4749',
   LINKEDIN: 'https://www.linkedin.com/in/eduardo-ara%C3%BAjo-95a349165/',
   // GIF decorativo (trechos do showreel) no primeiro e-mail, abaixo do link do portfólio (vazio para não usar)
