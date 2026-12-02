@@ -33,6 +33,8 @@ const CONFIG = {
   DATA_RETOMADA: '2027-01-26',
   NOME: 'Eduardo Araújo',
   PORTFOLIO: 'https://eduaraujogh.github.io/portfolioedu/portfolio/',
+  // true: link do portfólio como botão escuro; false: link com o texto "Ver meu portfólio →"
+  BOTAO: true,
   WHATSAPP: '(41) 98871-4749',
   LINKEDIN: 'https://www.linkedin.com/in/eduardo-ara%C3%BAjo-95a349165/',
   // GIF decorativo (trechos do showreel) no primeiro e-mail, abaixo do link do portfólio (vazio para não usar)
@@ -96,7 +98,7 @@ function emailInicial(a) {
       'Sou o Eduardo Araújo, designer sênior em Curitiba. Trabalho com identidade visual, campanhas, sites, interfaces e motion.\n\n' +
       'Estou ampliando minha rede de parcerias com agências e queria apresentar meu trabalho. Posso apoiar demandas pontuais, ' +
       'conduzir projetos completos ou entrar como parceiro de produção no modelo white label.\n\n' +
-      `Meu portfólio: ${CONFIG.PORTFOLIO}\n\n[[GIF]]` +
+      '[[PORTFOLIO]]\n\n[[GIF]]' +
       'Faz sentido a gente conversar por 15 minutos nesta ou na próxima semana?\n\n' +
       assinatura(),
   };
@@ -275,11 +277,11 @@ function enviar(l, m) {
 // Vai sempre em duas versões: texto puro e HTML (assinatura com foto e, no primeiro e-mail, o GIF das capas)
 function enviarPara(para, assuntoEmail, corpo) {
   const opcoes = { name: CONFIG.NOME };
-  const texto = corpo.replace('[[GIF]]', '').replace('[[ASSINATURA]]', assinaturaTexto());
+  const texto = corpo.replace('[[PORTFOLIO]]', `Meu portfólio: ${CONFIG.PORTFOLIO}`).replace('[[GIF]]', '').replace('[[ASSINATURA]]', assinaturaTexto());
   const imagens = {};
   const foto = imagem('foto', CONFIG.FOTO);
   if (foto) imagens.foto = foto;
-  let html = paraHtml(corpo).replace('[[ASSINATURA]]', assinaturaHtml(!!foto));
+  let html = paraHtml(corpo).replace('[[ASSINATURA]]', assinaturaHtml(!!foto)).replace('[[PORTFOLIO]]', portfolioHtml());
   const gif = corpo.indexOf('[[GIF]]') !== -1 ? imagem('capas', CONFIG.GIF) : null;
   html = html.replace(
     '[[GIF]]',
@@ -293,6 +295,18 @@ function enviarPara(para, assuntoEmail, corpo) {
   if (gif) imagens.capas = gif;
   if (Object.keys(imagens).length) opcoes.inlineImages = imagens;
   GmailApp.sendEmail(para, assuntoEmail, texto, opcoes);
+}
+
+// No HTML, o link do portfólio vira um botão (BOTAO: true) ou um link com texto, sem o endereço aparecendo
+function portfolioHtml() {
+  if (CONFIG.BOTAO) {
+    return '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>' +
+      '<td bgcolor="#121211" style="border-radius:6px">' +
+      `<a href="${CONFIG.PORTFOLIO}" style="display:inline-block;padding:11px 22px;font-family:Arial,Helvetica,sans-serif;` +
+      'font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:6px">Ver meu portfólio</a>' +
+      '</td></tr></table>';
+  }
+  return `<a href="${CONFIG.PORTFOLIO}" style="color:#121211;font-weight:bold">Ver meu portfólio →</a>`;
 }
 
 function paraHtml(t) {
