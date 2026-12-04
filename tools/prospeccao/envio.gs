@@ -110,8 +110,8 @@ function followup1(a) {
     corpo:
       `${saudacao(a)}\n\n` +
       'Retomando minha mensagem anterior. Além de marca e campanhas, também atuo em interface e produto digital. ' +
-      'Em um projeto recente, redesenhei com o time de produto um cadastro de parceiros que levava até 7 dias ' +
-      'e passou a levar cerca de 2 minutos.\n\n' +
+      'Em um projeto recente, redesenhei com o time de produto o onboarding de abertura de conta para empresas: ' +
+      'um processo que levava até 7 dias passou a ser concluído em 2 minutos.\n\n' +
       'Se surgir uma demanda com essa frente digital e o time de vocês estiver com a agenda cheia, posso apoiar.\n\n' +
       'Faz sentido a gente conversar por 15 minutos?\n\n' +
       assinatura(),
