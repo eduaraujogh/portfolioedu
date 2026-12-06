@@ -23,7 +23,7 @@ const social = (label: string) => site.socials.find((s) => s.label === label)!.h
 const contacts = [
   { label: site.email, href: `mailto:${site.email}` },
   { label: 'LinkedIn', href: social('LinkedIn') },
-  { label: 'Behance', href: social('Behance') },
+  { label: 'Instagram', href: social('Instagram') },
 ];
 
 const avatars = import.meta.glob<{ default: ImageMetadata }>('../assets/me/avatar.{jpg,jpeg,png,webp}', { eager: true });
