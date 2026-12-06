@@ -11,7 +11,6 @@ export const studio = {
   nav: [
     { label: 'Início', href: '/', exact: true },
     { label: 'Projetos', href: '/works' },
-    { label: 'Sobre', href: '/sobre' },
   ],
   footerLabel: `Estúdio de design · desde ${startYear}`,
 
@@ -95,7 +94,8 @@ export const studio = {
     ],
   },
 
-  // Página Sobre do estúdio (ref. Halo Lab /about, traduzida para um estúdio de uma pessoa)
+  // Página Sobre do estúdio: fora do ar (removida do menu; /sobre redireciona para o início).
+  // Os textos ficam aqui caso a página volte (o arquivo dela está no histórico do git: src/pages/sobre.astro).
   aboutPage: {
     eyebrow: 'Eduardo Araújo',
     title: 'Acredito que design é o maior diferencial de uma marca.',

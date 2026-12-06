@@ -12,7 +12,7 @@ Marcas e produtos digitais: identidade visual, UX/UI, sites, campanhas e motion.
 
 **English:** [Studio](https://eduaraujogh.github.io/portfolioedu/en/) · [Portfolio](https://eduaraujogh.github.io/portfolioedu/en/portfolio/) · [Résumé PDF](https://eduaraujogh.github.io/portfolioedu/resume-eduardo-araujo.pdf). O seletor PT / EN fica no topo de todas as páginas e leva para a mesma página no outro idioma.
 
-Páginas do estúdio: [Início](https://eduaraujogh.github.io/portfolioedu/) · [Projetos](https://eduaraujogh.github.io/portfolioedu/works/) · [Sobre](https://eduaraujogh.github.io/portfolioedu/sobre/)
+Páginas do estúdio: [Início](https://eduaraujogh.github.io/portfolioedu/) · [Projetos](https://eduaraujogh.github.io/portfolioedu/works/)
 
 Endereços antigos (`/estudio/…`) redirecionam para os novos.
 
@@ -22,7 +22,7 @@ Endereços antigos (`/estudio/…`) redirecionam para os novos.
 
 | O quê | Arquivo |
 |---|---|
-| Textos do **estúdio** (abertura, processo, sobre, perguntas) | `src/data/studio.ts` |
+| Textos do **estúdio** (abertura, processo, perguntas) | `src/data/studio.ts` |
 | Textos do **portfólio**, links, redes e lista de projetos | `src/data/site.ts` |
 | Textos de cada **case** (desafio, solução, resultados) | `src/data/cases.ts` |
 | Vídeos das capas (quais projetos têm) | `src/data/videos.ts` |
@@ -45,7 +45,7 @@ Endereços antigos (`/estudio/…`) redirecionam para os novos.
 ```
 src/
   pages/
-    index.astro, sobre.astro, works.astro    → estúdio (site principal)
+    index.astro, works.astro                 → estúdio (site principal)
     works/[slug].astro                       → case (estúdio)
     portfolio/                               → versão recrutador (home, about, works, cases)
     estudio/                                 → redirecionamentos dos endereços antigos

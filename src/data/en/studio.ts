@@ -13,7 +13,6 @@ export const studioEn = {
   nav: [
     { label: 'Home', href: '/', exact: true },
     { label: 'Works', href: '/works' },
-    { label: 'About', href: '/about' },
   ],
   footerLabel: `Design studio · since ${startYear}`,
 
