@@ -53,9 +53,6 @@ const isCurrent = (item: { href: string; exact?: boolean }) =>
       </p>
       <a href="#contato" class="link-line" data-contact>{t('Contato', 'Contact')} ↗</a>
     </div>
-    <ul class="bar__detail bar__socials small">
-      {site.socials.map((s) => <li><a href={s.href} class="link-line" target="_blank" rel="noopener">{s.label}</a></li>)}
-    </ul>
   </div>
 </header>
 
@@ -153,10 +150,6 @@ const isCurrent = (item: { href: string; exact?: boolean }) =>
     font-weight: var(--fw-regular);
     color: var(--ink-2);
   }
-  .bar__socials {
-    display: flex;
-    gap: 0.75rem;
-  }
   /* Idioma: discreto, ao lado de Contato. O atual fica apagado; o outro é o link. */
   .bar__top {
     display: flex;
@@ -248,9 +241,6 @@ const isCurrent = (item: { href: string; exact?: boolean }) =>
 
   /* ---------- Mobile: pílula desce para a zona do polegar ---------- */
   @media (max-width: 767px) {
-    .bar__socials {
-      display: none;
-    }
     .nav {
       top: auto;
       bottom: calc(1rem + env(safe-area-inset-bottom));
