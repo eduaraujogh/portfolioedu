@@ -1,8 +1,10 @@
 ---
 // Projetos em destaque na home. Ritmo: um projeto em largura total, depois pares.
-import { site } from '../data/site';
 import { withBase } from '../utils/url';
 import WorkCard from './WorkCard.astro';
+import { L } from '../i18n';
+
+const { site, t } = L(Astro.url);
 
 interface Props {
   base?: string;
@@ -14,7 +16,7 @@ for (let i = 0; i < others.length; i += 2) pairs.push(others.slice(i, i + 2));
 ---
 
 <section class="works" aria-labelledby="works-title">
-  <h2 id="works-title" class="visually-hidden">Projetos selecionados</h2>
+  <h2 id="works-title" class="visually-hidden">{t('Projetos selecionados', 'Selected works')}</h2>
 
   <WorkCard work={first} base={base} wide eager />
 
@@ -27,7 +29,7 @@ for (let i = 0; i < others.length; i += 2) pairs.push(others.slice(i, i + 2));
   }
 
   <a class="works__all link-line" href={withBase(`${base}/works`)} data-reveal>
-    Todos os projetos ({site.works.length}) ↗
+    {t('Todos os projetos', 'All works')} ({site.works.length}) ↗
   </a>
 </section>
 

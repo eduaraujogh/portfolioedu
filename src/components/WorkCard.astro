@@ -9,6 +9,7 @@ import { coverOf, coverSqOf, coverCardOf, type Work } from '../data/site';
 import { withBase } from '../utils/url';
 import { lower } from '../utils/text';
 import { coverVideos } from '../data/videos';
+import { L } from '../i18n';
 
 interface Props {
   work: Work;
@@ -22,6 +23,7 @@ interface Props {
 }
 
 const { work, href: hrefProp, base = '', wide = false, delay = 0, eager = false, variant = 'default' } = Astro.props;
+const { t } = L(Astro.url);
 const { name, sector, discipline, slug } = work;
 const href = hrefProp ?? `${base}/works/${slug}`; // página do case
 const focus = 'focus' in work ? work.focus : 'center';
@@ -50,7 +52,7 @@ const img = {
           <Image
             class="work__img work__img--sharp"
             {...img}
-            alt={`${name}, ${lower(discipline)} para ${lower(sector)}`}
+            alt={`${name}, ${lower(discipline)} ${t('para', 'for')} ${lower(sector)}`}
           />
           {
             hasVideo && (

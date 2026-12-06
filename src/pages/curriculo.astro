@@ -5,16 +5,18 @@
 // Estrutura espelha o site: faixa do header · frase em dois tons · lateral com listas +
 // linhas de Experiência/Formação (About) · faixa escura no fim, como o rodapé.
 import { Image } from 'astro:assets';
-import { site, startYear } from '../data/site';
-import { cv } from '../data/cv';
+import { startYear } from '../data/site';
 import { noWidow } from '../utils/text';
 import '../styles/tokens.css';
+import { L } from '../i18n';
+
+const { site, cv, t, en } = L(Astro.url);
 
 const year = new Date().getFullYear();
 const years = year - startYear;
 const siteUrl = new URL(import.meta.env.BASE_URL, Astro.site).href;
 // Versão do portfólio feita para recrutadores (a raiz do site é a versão estúdio)
-const portfolioUrl = siteUrl.replace(/\/?$/, '/') + 'portfolio/';
+const portfolioUrl = siteUrl.replace(/\/?$/, '/') + (en ? 'en/portfolio/' : 'portfolio/');
 const pretty = (url: string) => decodeURI(url).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
 const { skills, tools, ai, languages } = cv;
@@ -31,12 +33,12 @@ const avatar = Object.values(avatars)[0]?.default;
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={en ? 'en' : 'pt-BR'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Currículo — {site.name}</title>
+    <title>{t('Currículo', 'Résumé')} — {site.name}</title>
     <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500&display=block" />
   </head>
@@ -49,7 +51,7 @@ const avatar = Object.values(avatars)[0]?.default;
             <strong>{site.name}</strong>
             <span class="muted">{site.role} · {site.location}</span>
           </div>
-          <span class="top__pill">Currículo</span>
+          <span class="top__pill">{t('Currículo', 'Résumé')}</span>
           <ul class="top__links">
             {contacts.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
           </ul>
@@ -61,7 +63,7 @@ const avatar = Object.values(avatars)[0]?.default;
             {avatar && <Image class="hero__photo" src={avatar} alt={site.name} widths={[480]} sizes="140px" loading="eager" />}
             <p class="intro__stat">
               <span>{years}+</span>
-              <small class="muted">anos de experiência</small>
+              <small class="muted">{t('anos de experiência', 'years of experience')}</small>
             </p>
           </div>
           <div class="intro__main">
@@ -71,7 +73,7 @@ const avatar = Object.values(avatars)[0]?.default;
             <p class="intro__text">{noWidow(cv.intro)}</p>
             <!-- Botão para o portfólio digital (clicável no PDF) -->
             <a class="cta" href={portfolioUrl}>
-              <span>Ver portfólio digital</span>
+              <span>{t('Ver portfólio digital', 'View digital portfolio')}</span>
               <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </a>
           </div>
@@ -99,7 +101,7 @@ const avatar = Object.values(avatars)[0]?.default;
 
           <div class="main">
             <section>
-              <h2 class="eyebrow label">Experiência</h2>
+              <h2 class="eyebrow label">{t('Experiência', 'Experience')}</h2>
               <ol>
                 {
                   cv.experience.map((x) => (
@@ -117,7 +119,7 @@ const avatar = Object.values(avatars)[0]?.default;
             </section>
 
             <section>
-              <h2 class="eyebrow label">Formação</h2>
+              <h2 class="eyebrow label">{t('Formação', 'Education')}</h2>
               <ol class="edu">
                 {
                   cv.education.map((e) => (
@@ -141,7 +143,7 @@ const avatar = Object.values(avatars)[0]?.default;
         <p class="end__title">{cv.footer.lead}<br /><span>{cv.footer.rest}</span></p>
         <div class="end__go">
           <a class="cta cta--light" href={portfolioUrl}>
-            <span>Ver portfólio digital</span>
+            <span>{t('Ver portfólio digital', 'View digital portfolio')}</span>
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </a>
           <span class="end__url">{pretty(portfolioUrl)}</span>

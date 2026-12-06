@@ -1,19 +1,31 @@
 ---
-import { site } from '../data/site';
-import { studio } from '../data/studio';
+import { L, pathIn } from '../i18n';
 import { stripBase, withBase } from '../utils/url';
 
 interface Props {
   studio?: boolean; // versão estúdio: outro menu, outro subtítulo, nome leva ao início do estúdio
 }
+const { site, studio, t, loc, lang } = L(Astro.url);
 const isStudio = Astro.props.studio ?? false;
-const nav = isStudio ? studio.nav : site.nav.map((n) => ({ ...n, exact: n.href === '/portfolio' }));
-const home = isStudio ? '/' : '/portfolio';
+const nav = (isStudio ? studio.nav : site.nav.map((n) => ({ ...n, exact: n.href === '/portfolio' }))).map((n) => ({
+  ...n,
+  href: loc(n.href),
+}));
+const home = loc(isStudio ? '/' : '/portfolio');
+// Seletor de idioma: leva para a mesma página no outro idioma
+const langs = [
+  { code: 'pt', label: 'PT', name: 'Português', href: withBase(pathIn(Astro.url, 'pt')) },
+  { code: 'en', label: 'EN', name: 'English', href: withBase(pathIn(Astro.url, 'en')) },
+];
 const detail = isStudio ? studio.detail : `${site.role} · ${site.location}`;
 
 const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const isCurrent = (item: { href: string; exact?: boolean }) =>
-  item.href.includes('#') ? false : item.exact ? path === item.href : path.startsWith(item.href);
+  item.href.includes('#')
+    ? false
+    : item.exact
+      ? path === (item.href.replace(/\/$/, '') || '/')
+      : path.startsWith(item.href);
 ---
 
 <!-- Laterais: visíveis no topo e ao rolar para cima; recolhem ao descer,
@@ -24,14 +36,30 @@ const isCurrent = (item: { href: string; exact?: boolean }) =>
     <p class="bar__detail small">{detail}</p>
   </div>
   <div class="bar__side bar__side--end">
-    <a href="#contato" class="link-line" data-contact>Contato ↗</a>
+    <div class="bar__top">
+      <p class="bar__lang small" aria-label={t('Idioma', 'Language')}>
+        {
+          langs.map((l, i) => (
+            <>
+              {i > 0 && <span class="bar__sep" aria-hidden="true">/</span>}
+              {l.code === lang ? (
+                <span aria-current="true">{l.label}</span>
+              ) : (
+                <a href={l.href} hreflang={l.code} lang={l.code} title={l.name}>{l.label}</a>
+              )}
+            </>
+          ))
+        }
+      </p>
+      <a href="#contato" class="link-line" data-contact>{t('Contato', 'Contact')} ↗</a>
+    </div>
     <ul class="bar__detail bar__socials small">
       {site.socials.map((s) => <li><a href={s.href} class="link-line" target="_blank" rel="noopener">{s.label}</a></li>)}
     </ul>
   </div>
 </header>
 
-<nav class="nav" aria-label="Principal">
+<nav class="nav" aria-label={t('Principal', 'Main')}>
   <span class="nav__indicator" aria-hidden="true"></span>
   <ul class="nav__list">
     {
@@ -128,6 +156,32 @@ const isCurrent = (item: { href: string; exact?: boolean }) =>
   .bar__socials {
     display: flex;
     gap: 0.75rem;
+  }
+  /* Idioma: discreto, ao lado de Contato. O atual fica apagado; o outro é o link. */
+  .bar__top {
+    display: flex;
+    align-items: baseline;
+    gap: 1.25rem;
+  }
+  .bar__lang {
+    display: flex;
+    gap: 0.375rem;
+    font-weight: var(--fw-regular);
+    letter-spacing: 0.02em;
+  }
+  .bar__lang [aria-current] {
+    color: var(--ink);
+  }
+  .bar__lang a {
+    color: var(--ink-2);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .bar__lang a:hover,
+  .bar__lang a:focus-visible {
+    color: var(--ink);
+  }
+  .bar__sep {
+    color: var(--ink-3);
   }
 
   /* ---------- Pílula de navegação ---------- */

@@ -9,7 +9,9 @@
 // Se a nova foto tiver o rosto em outro lugar, ajuste FOCUS_X/FOCUS_Y no script abaixo.
 import { noWidow } from '../utils/text';
 import { Image } from 'astro:assets';
-import { site } from '../data/site';
+import { L } from '../i18n';
+
+const { site, t } = L(Astro.url);
 
 const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/me/portrait.{jpg,jpeg,png,webp}', {
   eager: true,
@@ -17,7 +19,7 @@ const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/me/portra
 const photo = Object.values(photos)[0]?.default;
 ---
 
-<section class="portrait" aria-label="Foto de Eduardo Araújo">
+<section class="portrait" aria-label={t('Foto de Eduardo Araújo', 'Photo of Eduardo Araújo')}>
   <div class="portrait__pin">
     {
       photo ? (

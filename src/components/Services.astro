@@ -2,9 +2,11 @@
 // Serviços em acordeão — referência: Rafa (rafa.framer.media). Seção escura.
 // Tudo começa fechado; o clique abre um card (descrição, entregas e imagem) e fecha o anterior.
 import { Image } from 'astro:assets';
-import { site } from '../data/site';
 import { noWidow } from '../utils/text';
 import { withBase } from '../utils/url';
+import { L } from '../i18n';
+
+const { site } = L(Astro.url);
 
 const { label, intro, items } = site.services;
 

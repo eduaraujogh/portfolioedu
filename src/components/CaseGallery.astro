@@ -5,6 +5,9 @@
 // Item sem arquivo ainda vira um espaço reservado com o rótulo do que vai ali.
 import { Image } from 'astro:assets';
 import type { GalleryItem } from '../data/cases';
+import { L } from '../i18n';
+
+const { t } = L(Astro.url);
 
 interface Props {
   items: GalleryItem[];
@@ -12,7 +15,7 @@ interface Props {
   label?: string; // aria-label da seção
 }
 
-const { items, alt, label = 'Galeria do projeto' } = Astro.props;
+const { items, alt, label = t('Galeria do projeto', 'Project gallery') } = Astro.props;
 
 const ratio = (it: GalleryItem) => (it.img ? it.img.width / it.img.height : it.ratio);
 const isWide = (it: GalleryItem) => ratio(it) >= 1.6;
@@ -49,7 +52,7 @@ const total = items.length;
                   {it.img ? (
                     <Image
                       src={it.img}
-                      alt={`${alt} (${n} de ${total})${it.label ? `: ${it.label.toLowerCase()}` : ''}`}
+                      alt={`${alt} (${n} ${t('de', 'of')} ${total})${it.label ? `: ${it.label.toLowerCase()}` : ''}`}
                       widths={row.pair ? [640, 960, 1338] : [800, 1338, 1600]}
                       sizes={row.pair ? '(max-width: 767px) 100vw, 50vw' : '100vw'}
                     />

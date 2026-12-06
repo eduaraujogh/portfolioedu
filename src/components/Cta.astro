@@ -2,10 +2,11 @@
 // Chamada final antes do rodapé — referência: Norwalk (pergunta grande + pessoa de contato).
 // O avatar com nome e cargo é o próprio link de contato.
 import { Image } from 'astro:assets';
-import { site } from '../data/site';
 import SplitText from './SplitText.astro';
+import { L } from '../i18n';
 
-import { studio } from '../data/studio';
+const { site, studio } = L(Astro.url);
+
 
 interface Props {
   studio?: boolean;

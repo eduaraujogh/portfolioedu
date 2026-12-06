@@ -8,23 +8,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SplitText from '../components/SplitText.astro';
 import Faq from '../components/studio/Faq.astro';
 import Cta from '../components/Cta.astro';
-import { site, coverOf } from '../data/site';
-import { studio } from '../data/studio';
+import { coverOf } from '../data/site';
 import { noWidow } from '../utils/text';
 import { withBase } from '../utils/url';
+import { L } from '../i18n';
+
+const { site, studio, t } = L(Astro.url);
 
 const A = studio.aboutPage;
 
 
 // Frase da filosofia com {marca} e {produto} em pílulas
-const parts = A.philosophy.statement.split(/(\{marca\}|\{produto\})/);
+const parts = A.philosophy.statement.split(/(\{marca\}|\{produto\}|\{brand\}|\{product\})/);
 
 // Colagem e arco: capas dos projetos
 const covers = site.works.map((w) => ({ img: coverOf(w.slug), name: w.name }));
 const workCase = (slug: string) => site.works.find((w) => w.slug === slug)!;
 ---
 
-<BaseLayout studio title={`Sobre — ${site.name}`} description={A.title}>
+<BaseLayout studio title={`${t('Sobre', 'About')} — ${site.name}`} description={A.title}>
   <!-- 1. Manifesto -->
   <section class="sb-hero" aria-labelledby="sb-title">
     <svg class="sb-hero__arc" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
@@ -77,7 +79,7 @@ const workCase = (slug: string) => site.works.find((w) => w.slug === slug)!;
     <div class="sb-philo__main">
       <p class="sb-philo__statement" data-reveal>
         {parts.map((p) =>
-          p === '{marca}' ? <span class="sb-pill">Marca</span> : p === '{produto}' ? <span class="sb-pill">Produto</span> : p,
+          p === '{marca}' || p === '{brand}' ? <span class="sb-pill">{t('Marca', 'Brand')}</span> : p === '{produto}' || p === '{product}' ? <span class="sb-pill">{t('Produto', 'Product')}</span> : p,
         )}
       </p>
       <ul class="sb-principles">

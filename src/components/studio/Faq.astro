@@ -1,7 +1,9 @@
 ---
 // Perguntas frequentes em acordeão nativo (<details>), sem JS.
-import { studio } from '../../data/studio';
 import { noWidow } from '../../utils/text';
+import { L } from '../../i18n';
+
+const { studio } = L(Astro.url);
 
 const { label, items } = studio.faq;
 ---

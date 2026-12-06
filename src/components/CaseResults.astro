@@ -1,6 +1,9 @@
 ---
 // Bloco "Resultados" que fecha o case: título à esquerda, lista com check à direita.
 import { noWidow } from '../utils/text';
+import { L } from '../i18n';
+
+const { t } = L(Astro.url);
 
 interface Props {
   items: readonly string[];
@@ -9,7 +12,7 @@ const { items } = Astro.props;
 ---
 
 <section class="cs-results grid" aria-labelledby="cs-results-title">
-  <h2 id="cs-results-title" class="cs-results__title" data-reveal>Resultados</h2>
+  <h2 id="cs-results-title" class="cs-results__title" data-reveal>{t('Resultados', 'Results')}</h2>
   <ul class="cs-results__list">
     {
       items.map((r, i) => (
