@@ -1,11 +1,15 @@
 ---
-import { site } from '../data/site';
 import SplitText from './SplitText.astro';
 import { noWidow } from '../utils/text';
+import { L } from '../i18n';
+
+const { site, t, en } = L(Astro.url);
 
 const { lead, rest, about } = site.hero;
 
-const updated = new Date().toLocaleDateString('pt-BR').replaceAll('/', '.');
+const updated = en
+  ? new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  : new Date().toLocaleDateString('pt-BR').replaceAll('/', '.');
 ---
 
 <section class="hero grid" aria-labelledby="hero-title">
@@ -21,7 +25,7 @@ const updated = new Date().toLocaleDateString('pt-BR').replaceAll('/', '.');
   <div class="hero__meta small">
     <p class="hero__about">{noWidow(about)}</p>
     <p class="hero__updated muted">
-      <span>Atualizado em</span>
+      <span>{t('Atualizado em', 'Updated')}</span>
       <time>{updated}</time>
     </p>
   </div>

@@ -3,13 +3,14 @@
 // Fica "por baixo" da página (sticky) e é revelado quando o conteúdo sobe.
 // Faixa superior (período · nome · coordenadas), "Fale comigo" no centro, redes em pílulas.
 // "Fale comigo" abre a gaveta de contato (ContactDrawer); sem JS, vira link de e-mail.
-import { site, startYear } from '../data/site';
-import { studio } from '../data/studio';
+import { startYear } from '../data/site';
+import { L } from '../i18n';
 
 interface Props {
   studio?: boolean;
 }
 const isStudio = Astro.props.studio ?? false;
+const { site, studio, t } = L(Astro.url);
 
 const { kicker, title, coords } = site.footer;
 const year = new Date().getFullYear();
@@ -17,7 +18,7 @@ const year = new Date().getFullYear();
 
 <footer id="contato" class="footer theme-dark">
   <div class="footer__row small">
-    <p>{isStudio ? studio.footerLabel : `Portfólio ${startYear} — ${year}`}</p>
+    <p>{isStudio ? studio.footerLabel : `${t('Portfólio', 'Portfolio')} ${startYear} — ${year}`}</p>
     <p class="footer__center">{site.name}</p>
     <p class="footer__end">{coords}</p>
   </div>
@@ -38,7 +39,7 @@ const year = new Date().getFullYear();
     <ul class="footer__socials footer__center">
       {site.socials.map((s) => <li><a class="pill-link" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}
     </ul>
-    <a class="link-line footer__end" href="#main">Voltar ao topo ↑</a>
+    <a class="link-line footer__end" href="#main">{t('Voltar ao topo', 'Back to top')} ↑</a>
   </div>
 </footer>
 

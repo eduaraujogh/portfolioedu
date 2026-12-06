@@ -11,15 +11,16 @@ import Portrait from '../components/Portrait.astro';
 import StudioAbout from '../components/studio/StudioAbout.astro';
 import Faq from '../components/studio/Faq.astro';
 import Cta from '../components/Cta.astro';
-import { site } from '../data/site';
-import { studio } from '../data/studio';
+import { L } from '../i18n';
+
+const { site, studio, t } = L(Astro.url);
 
 const { process } = studio;
 ---
 
 <BaseLayout
   studio
-  title={`${site.name} — Estúdio de design`}
+  title={`${site.name} — ${t('Estúdio de design', 'Design studio')}`}
   description={`${studio.hero.lead} ${studio.hero.rest} ${studio.hero.about}`}
 >
   <StudioHero />
@@ -27,7 +28,7 @@ const { process } = studio;
   <Clients />
   <Services />
   <Portrait />
-  <ProcessScroll id="processo" label={process.label} title="Do briefing à entrega" intro={process.intro} steps={process.steps} />
+  <ProcessScroll id="processo" label={process.label} title={t('Do briefing à entrega', 'From briefing to delivery')} intro={process.intro} steps={process.steps} />
   <StudioAbout />
   <Faq />
   <Cta studio />

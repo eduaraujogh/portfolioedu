@@ -23,9 +23,7 @@ export const site = {
   // TODO: preencher as URLs reais
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/eduardo-ara%C3%BAjo-95a349165/' },
-    // Perfis do Hascunho Studio
-    { label: 'Behance', href: 'https://www.behance.net/edu_ardoara85a' },
-    { label: 'Instagram', href: 'https://www.instagram.com/hascunho/' },
+    { label: 'Instagram', href: 'https://www.instagram.com/eduaraujo.design/' },
   ],
 
   hero: {

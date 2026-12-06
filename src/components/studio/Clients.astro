@@ -1,6 +1,8 @@
 ---
 // Marcas atendidas, em linha corrida (sem logos: lista tipográfica, no tom do site).
-import { studio } from '../../data/studio';
+import { L } from '../../i18n';
+
+const { studio } = L(Astro.url);
 
 const { label, list, more } = studio.clients;
 ---

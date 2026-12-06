@@ -1,9 +1,11 @@
 ---
 // Quem cuida do projeto: pessoal e direto, sem empresas nem formação.
 import { Image } from 'astro:assets';
-import { studio } from '../../data/studio';
 import SplitText from '../SplitText.astro';
 import { noWidow } from '../../utils/text';
+import { L } from '../../i18n';
+
+const { studio } = L(Astro.url);
 
 const { label, lead, rest, text, stats } = studio.about;
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/me/portrait.{jpg,jpeg,png,webp}', { eager: true });

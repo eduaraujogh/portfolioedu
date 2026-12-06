@@ -1,9 +1,11 @@
 ---
 // Abertura do estúdio: o que eu faço por você (dois tons) + quem sou, em uma frase, e as chamadas.
-import { studio } from '../../data/studio';
 import SplitText from '../SplitText.astro';
 import { noWidow } from '../../utils/text';
 import { withBase } from '../../utils/url';
+import { L } from '../../i18n';
+
+const { studio } = L(Astro.url);
 
 const { lead, rest, about, primary, secondary } = studio.hero;
 ---

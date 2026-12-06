@@ -7,14 +7,16 @@ import Portrait from '../../components/Portrait.astro';
 import Services from '../../components/Services.astro';
 import RowList from '../../components/RowList.astro';
 import Cta from '../../components/Cta.astro';
-import { site } from '../../data/site';
+import { L } from '../../i18n';
+
+const { site, pre } = L(Astro.url);
 
 const { experience, education } = site;
 ---
 
 <BaseLayout>
   <Hero />
-  <WorksPreview base="/portfolio" />
+  <WorksPreview base={`${pre}/portfolio`} />
   <About />
   <Portrait />
   <Services />

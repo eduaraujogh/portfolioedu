@@ -8,14 +8,16 @@ import SplitText from '../../components/SplitText.astro';
 import RowList from '../../components/RowList.astro';
 import Cta from '../../components/Cta.astro';
 import ProcessScroll from '../../components/ProcessScroll.astro';
-import { site } from '../../data/site';
 import { noWidow } from '../../utils/text';
+import { L } from '../../i18n';
+
+const { site, t } = L(Astro.url);
 
 const { intro, side, heading, paragraphs, approachLabel, approach } = site.aboutPage;
 const { experience, education } = site;
 
 // Separador entre as palavras em pílula: "a, b e c "
-const sep = (i: number) => (i < heading.pills.length - 2 ? ', ' : i === heading.pills.length - 2 ? ' e ' : ' ');
+const sep = (i: number) => (i < heading.pills.length - 2 ? ', ' : i === heading.pills.length - 2 ? t(' e ', ' and ') : ' ');
 
 const photos = import.meta.glob<{ default: ImageMetadata }>('../../assets/me/portrait.{jpg,jpeg,png,webp}', {
   eager: true,
@@ -89,8 +91,8 @@ const photo = Object.values(photos)[0]?.default;
   <ProcessScroll
     id="como-eu-trabalho"
     label={approachLabel}
-    title="Do briefing à entrega"
-    intro="Um caminho claro, em quatro etapas, do primeiro contato aos arquivos finais."
+    title={t('Do briefing à entrega', 'From briefing to delivery')}
+    intro={t('Um caminho claro, em quatro etapas, do primeiro contato aos arquivos finais.', 'A clear path, in four steps, from first contact to final files.')}
     steps={approach}
   />
 

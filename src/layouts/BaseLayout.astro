@@ -3,7 +3,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactDrawer from '../components/ContactDrawer.astro';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
-import { site } from '../data/site';
+import { L, pathIn } from '../i18n';
 import { withBase } from '../utils/url';
 import '../styles/tokens.css';
 import '../styles/base.css';
@@ -14,17 +14,19 @@ interface Props {
   studio?: boolean; // versão estúdio (/estudio)
 }
 
+const { site, t, en } = L(Astro.url);
 const {
   title = `${site.name} — ${site.role}`,
   description = `${site.hero.lead} ${site.hero.rest}`,
   studio = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const alt = (to: 'pt' | 'en') => new URL(withBase(pathIn(Astro.url, to)), Astro.site).href;
 const ogImage = new URL(withBase('/og.jpg'), Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={en ? 'en' : 'pt-BR'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,9 +34,12 @@ const ogImage = new URL(withBase('/og.jpg'), Astro.site).href;
     <meta name="description" content={description} />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={alt('pt')} />
+    <link rel="alternate" hreflang="en" href={alt('en')} />
+    <link rel="alternate" hreflang="x-default" href={alt('pt')} />
     <!-- Prévia ao compartilhar o link (WhatsApp, LinkedIn, Instagram…) -->
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale" content={en ? 'en_US' : 'pt_BR'} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -57,7 +62,7 @@ const ogImage = new URL(withBase('/og.jpg'), Astro.site).href;
     </script>
   </head>
   <body>
-    <a class="skip small" href="#main">Pular para o conteúdo</a>
+    <a class="skip small" href="#main">{t('Pular para o conteúdo', 'Skip to content')}</a>
     <Header studio={studio} />
     <main id="main">
       <slot />

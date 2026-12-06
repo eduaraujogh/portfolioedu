@@ -3,38 +3,56 @@
 // Abre pela direita a partir de qualquer link com [data-contact]; o resto da página desfoca atrás.
 // Formulário em forma de frase ("Oi, meu nome é ___"). O envio abre o WhatsApp com a mensagem
 // pronta (sem servidor). Esc ou clique fora fecham.
-import { site } from '../data/site';
+import { L } from '../i18n';
+
+const { site, t, en } = L(Astro.url);
 
 const { intro, submit } = site.contact;
 ---
 
-<dialog class="contact" aria-labelledby="contact-title" data-lenis-prevent data-wa={site.whatsapp}>
+<dialog class="contact" aria-labelledby="contact-title" data-lenis-prevent data-wa={site.whatsapp} data-lang={en ? 'en' : 'pt'}>
   <div class="contact__panel">
     <div class="contact__top">
       <p id="contact-title" class="small">{intro}</p>
-      <button class="contact__close" type="button" aria-label="Fechar">
+      <button class="contact__close" type="button" aria-label={t('Fechar', 'Close')}>
         <span aria-hidden="true"></span>
       </button>
     </div>
 
     <form class="contact__form" novalidate>
-      <p class="contact__sentence">
-        Oi, meu nome é
-        <input name="nome" type="text" autocomplete="name" required aria-label="Seu nome" placeholder="seu nome" />,
-        da empresa
-        <input name="empresa" type="text" autocomplete="organization" aria-label="Empresa" placeholder="sua empresa" />.
-        Preciso de ajuda com
-        <input
-          name="tipo"
-          type="text"
-          list="contact-services"
-          aria-label="Tipo de projeto"
-          placeholder="identidade visual, site…"
-        />, meu orçamento é de
-        <input name="orcamento" type="text" inputmode="numeric" aria-label="Orçamento" placeholder="R$ 5.000" />
-        e o prazo é
-        <input name="prazo" type="text" aria-label="Prazo" placeholder="dezembro" />.
-      </p>
+      {
+        en ? (
+          <p class="contact__sentence">
+            Hi, my name is
+            <input name="nome" type="text" autocomplete="name" required aria-label="Your name" placeholder="your name" />,
+            from
+            <input name="empresa" type="text" autocomplete="organization" aria-label="Company" placeholder="your company" />.
+            I need help with
+            <input name="tipo" type="text" list="contact-services" aria-label="Project type" placeholder="visual identity, website…" />, my budget is
+            <input name="orcamento" type="text" aria-label="Budget" placeholder="your budget" />
+            and the deadline is
+            <input name="prazo" type="text" aria-label="Deadline" placeholder="December" />.
+          </p>
+        ) : (
+        <p class="contact__sentence">
+          Oi, meu nome é
+          <input name="nome" type="text" autocomplete="name" required aria-label="Seu nome" placeholder="seu nome" />,
+          da empresa
+          <input name="empresa" type="text" autocomplete="organization" aria-label="Empresa" placeholder="sua empresa" />.
+          Preciso de ajuda com
+          <input
+            name="tipo"
+            type="text"
+            list="contact-services"
+            aria-label="Tipo de projeto"
+            placeholder="identidade visual, site…"
+          />, meu orçamento é de
+          <input name="orcamento" type="text" inputmode="numeric" aria-label="Orçamento" placeholder="R$ 5.000" />
+          e o prazo é
+          <input name="prazo" type="text" aria-label="Prazo" placeholder="dezembro" />.
+        </p>
+        )
+      }
       <datalist id="contact-services">
         {site.services.items.map((s) => <option value={s.title} />)}
       </datalist>
@@ -84,13 +102,16 @@ const { intro, submit } = site.contact;
       e.preventDefault();
       if (!form.reportValidity()) return;
       const v = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      const or = (x: string) => x?.trim() || 'a combinar';
-      const empresa = v.empresa?.trim() ? `, da empresa ${v.empresa.trim()}` : '';
-      const text =
-        `Oi, Eduardo! Meu nome é ${v.nome.trim()}${empresa}. ` +
-        `Preciso de ajuda com ${or(v.tipo)}, meu orçamento é de ${or(v.orcamento)} e o prazo é ${or(v.prazo)}.`;
+      const en = dialog.dataset.lang === 'en';
+      const or = (x: string) => x?.trim() || (en ? 'to be discussed' : 'a combinar');
+      const co = v.empresa?.trim();
+      const text = en
+        ? `Hi, Eduardo! My name is ${v.nome.trim()}${co ? `, from ${co}` : ''}. ` +
+          `I need help with ${v.tipo?.trim() || 'a project'}, my budget is ${or(v.orcamento)} and the deadline is ${or(v.prazo)}.`
+        : `Oi, Eduardo! Meu nome é ${v.nome.trim()}${co ? `, da empresa ${co}` : ''}. ` +
+          `Preciso de ajuda com ${or(v.tipo)}, meu orçamento é de ${or(v.orcamento)} e o prazo é ${or(v.prazo)}.`;
       window.open(`https://wa.me/${dialog.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-      status.textContent = 'Abrindo o WhatsApp com a mensagem pronta…';
+      status.textContent = en ? 'Opening WhatsApp with your message…' : 'Abrindo o WhatsApp com a mensagem pronta…';
     });
   }
 </script>

@@ -1,8 +1,10 @@
 ---
 // Referências: Exvia (rótulo à esquerda, texto grande à direita, linha de números)
 // + Jonas (frase em dois tons) + Max Pratt (lista de marcas).
-import { site } from '../data/site';
 import SplitText from './SplitText.astro';
+import { L } from '../i18n';
+
+const { site } = L(Astro.url);
 
 const { label, lead, rest, stats, brandsLabel, brands, brandsMore } = site.about;
 
