@@ -24,7 +24,9 @@
 
 const CONFIG = {
   ABA: 'Agências',
-  NOVOS_POR_DIA: 20,
+  // O Gmail comum aceita ~100 destinatários por dia, somando novos e follow-ups (e o script dos EUA, se estiver ligado).
+  // Os follow-ups saem primeiro; os novos usam o que sobrar da cota.
+  NOVOS_POR_DIA: 40,
   HORA_INICIO: 9,
   HORA_FIM: 17,
   DIAS_FOLLOWUP_1: 5,
